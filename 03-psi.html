@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Population Stability Index (PSI), Demystified — Learn by Doing</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;
+  --red:#E53935;--red-light:#FFEBEE;--blue:#4285F4;--blue-light:#E8F0FE;
+  --amber:#E8A040;--amber-light:#FFF4E5;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.6}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ─── HEADER ─── */
+.page-head{background:var(--bg-card);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm)}
+.page-head-left{display:flex;align-items:center;gap:.8rem}
+.page-head-icon{width:40px;height:40px;border-radius:10px;background:var(--orange-glow);display:flex;align-items:center;justify-content:center;color:var(--orange)}
+.page-head-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);line-height:1.15}
+.page-head-tag{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.page-head-logo{height:48px;width:auto;opacity:.9}
+
+/* ─── HERO ─── */
+.hero{padding:4rem 2rem 2.5rem;position:relative}
+.hero-inner{max-width:1080px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.2rem;animation:fadeUp .7s ease}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);line-height:1.15;color:var(--navy);margin-bottom:.8rem;max-width:780px;animation:fadeUp .7s ease .1s both}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.04rem;color:var(--text-secondary);line-height:1.7;max-width:680px;animation:fadeUp .7s ease .2s both}
+
+/* ─── ANALOGY CARD ─── */
+.analogy{padding:1rem 2rem 3rem}
+.analogy-inner{max-width:1080px;margin:0 auto;background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2.5rem;color:#fff;position:relative;overflow:hidden}
+.analogy-inner::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.analogy-inner::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:rgba(76,175,80,0.07)}
+.analogy-content{position:relative;z-index:1}
+.analogy-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange-light);margin-bottom:.6rem}
+.analogy h2{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:1rem;line-height:1.25}
+.analogy h2 em{font-style:normal;color:var(--orange-light)}
+.analogy p{color:rgba(255,255,255,0.78);font-size:.95rem;line-height:1.7;max-width:780px;margin-bottom:1.2rem}
+.analogy p:last-of-type{margin-bottom:0}
+
+/* ─── SECTIONS ─── */
+section{padding:3rem 2rem}
+.container{max-width:1080px;margin:0 auto}
+.section-label{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);margin-bottom:.6rem}
+.section-label .num{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800}
+.section-title{font-family:'DM Serif Display',serif;font-size:clamp(1.5rem,2.6vw,2rem);color:var(--navy);line-height:1.25;margin-bottom:.5rem}
+.section-sub{font-size:.95rem;color:var(--text-secondary);max-width:680px;line-height:1.7;margin-bottom:2rem}
+
+/* ─── CASE STUDY ─── */
+.case-study{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);padding:1.6rem;display:flex;gap:1.2rem;align-items:flex-start;margin-bottom:2rem;border-left:4px solid var(--orange)}
+.case-study-icon{width:48px;height:48px;border-radius:10px;background:var(--orange-glow);color:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.case-study-body h4{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:.3rem}
+.case-study-body p{font-size:.88rem;color:var(--text-secondary);line-height:1.65}
+.case-study-body p strong{color:var(--navy);font-weight:600}
+
+/* ─── LAB SHELL ─── */
+.lab{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-sm)}
+.lab-header{padding:1.2rem 1.6rem;background:var(--bg-light);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+.lab-header-title{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);display:flex;align-items:center;gap:.5rem}
+.lab-header-title .lab-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.lab-header-meta{font-size:.72rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.lab-body{padding:1.6rem}
+
+/* ─── PSI CALCULATOR ─── */
+.psi-meter-wrap{display:flex;align-items:center;justify-content:center;flex-direction:column;background:var(--bg-light);border-radius:var(--radius);padding:1.8rem;margin-bottom:1.6rem}
+.psi-gauge{position:relative;width:280px;height:160px}
+.psi-gauge svg{width:100%;height:100%;overflow:visible}
+.psi-gauge-needle{transform-origin:140px 140px;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.psi-value{font-family:'DM Serif Display',serif;font-size:3rem;line-height:1;color:var(--navy);text-align:center;margin-top:.5rem}
+.psi-status{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:.35rem 1rem;border-radius:50px;margin-top:.6rem;transition:all .3s}
+.psi-status.stable{background:var(--green-light);color:#1B5E20}
+.psi-status.watch{background:var(--amber-light);color:#B65C0E}
+.psi-status.action{background:var(--red-light);color:#B71C1C}
+.psi-formula{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text-muted);margin-top:1rem;text-align:center;line-height:1.6}
+.psi-formula em{color:var(--orange);font-style:normal;font-weight:700}
+
+/* ─── HISTOGRAM COMPARE ─── */
+.histo-row{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;margin-bottom:1.6rem}
+@media(max-width:780px){.histo-row{grid-template-columns:repeat(5,1fr);gap:.4rem}}
+.histo-bin{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:.9rem .6rem;text-align:center}
+.histo-bin-label{font-size:.68rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem}
+.histo-bars{display:flex;justify-content:center;align-items:flex-end;gap:.35rem;height:90px;margin-bottom:.5rem}
+.histo-bar{width:18px;border-radius:3px 3px 0 0;position:relative;transition:height .35s cubic-bezier(.4,0,.2,1)}
+.histo-bar.ref{background:var(--blue)}
+.histo-bar.cur{background:var(--orange)}
+.histo-bar-pct{position:absolute;top:-1.1rem;left:50%;transform:translateX(-50%);font-size:.6rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--navy)}
+.histo-bin-slider{width:100%;-webkit-appearance:none;appearance:none;height:4px;background:var(--border);border-radius:2px;outline:none;margin-top:.5rem}
+.histo-bin-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:var(--orange);cursor:pointer}
+.histo-bin-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--orange);cursor:pointer;border:none}
+.histo-bin-bins{font-size:.62rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;margin-top:.2rem}
+.histo-legend{display:flex;justify-content:center;gap:1.5rem;margin-bottom:1.2rem;font-size:.82rem;color:var(--text-secondary)}
+.histo-legend-item{display:flex;align-items:center;gap:.4rem;font-weight:500}
+.histo-legend-sw{width:14px;height:14px;border-radius:3px}
+.histo-help{font-size:.78rem;color:var(--text-muted);text-align:center;font-style:italic;margin-top:.6rem}
+
+/* ─── SCENARIO PICKER ─── */
+.scenarios{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-bottom:1.6rem}
+@media(max-width:760px){.scenarios{grid-template-columns:repeat(2,1fr)}}
+.scen-btn{padding:.7rem 1rem;background:var(--bg-card);border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:.84rem;font-weight:600;color:var(--text-primary);cursor:pointer;transition:all .2s}
+.scen-btn:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-glow)}
+.scen-btn.active{border-color:var(--orange);background:var(--orange);color:#fff}
+
+/* ─── CALC TABLE ─── */
+.calc-table-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;overflow-x:auto;margin-top:1.6rem}
+.calc-table{width:100%;border-collapse:collapse;font-size:.84rem;min-width:580px}
+.calc-table th{background:var(--bg-light);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:700;padding:.7rem 1rem;text-align:right;border-bottom:1px solid var(--border)}
+.calc-table th:first-child{text-align:left}
+.calc-table td{padding:.7rem 1rem;border-bottom:1px solid var(--bg-light);text-align:right;font-family:'JetBrains Mono',monospace}
+.calc-table td:first-child{text-align:left;font-family:inherit;font-weight:600;color:var(--navy)}
+.calc-table tr:last-child td{border-bottom:none}
+.calc-table tfoot td{background:var(--navy-dark);color:#fff;font-weight:700}
+.calc-table tfoot td:first-child{text-align:left}
+.calc-table .high{color:var(--red);font-weight:700}
+.calc-table .mid{color:var(--amber);font-weight:600}
+
+/* ─── THRESHOLD GUIDE ─── */
+.thresholds{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.6rem}
+@media(max-width:760px){.thresholds{grid-template-columns:1fr}}
+.threshold{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;border-top:4px solid var(--green)}
+.threshold:nth-child(2){border-top-color:var(--amber)}
+.threshold:nth-child(3){border-top-color:var(--red)}
+.threshold h5{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.3rem}
+.threshold .th-range{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text-muted);margin-bottom:.7rem}
+.threshold p{font-size:.85rem;color:var(--text-secondary);line-height:1.65;margin-bottom:.6rem}
+.threshold p:last-child{margin-bottom:0;font-weight:600;color:var(--navy)}
+
+/* ─── QUIZ ─── */
+.quiz{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.8rem}
+.quiz-q{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--navy);margin-bottom:1rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1rem}
+.quiz-opt{padding:.8rem 1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:10px;font-size:.88rem;color:var(--text-primary);cursor:pointer;transition:all .2s;text-align:left;font-family:inherit}
+.quiz-opt:hover{border-color:var(--orange);background:var(--orange-glow);color:var(--orange)}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:#1B5E20;font-weight:600}
+.quiz-opt.wrong{border-color:var(--red);background:var(--red-light);color:#B71C1C;font-weight:600}
+.quiz-opt:disabled{cursor:default;opacity:.85}
+.quiz-fb{font-size:.85rem;line-height:1.65;padding:.9rem 1.1rem;border-radius:8px;display:none}
+.quiz-fb.show{display:block;animation:fadeUp .3s ease}
+.quiz-fb.correct{background:var(--green-light);color:#1B5E20;border-left:3px solid var(--green)}
+.quiz-fb.wrong{background:var(--red-light);color:#B71C1C;border-left:3px solid var(--red)}
+.quiz-nav{margin-top:1rem;display:flex;justify-content:space-between;align-items:center}
+.quiz-progress{font-size:.78rem;color:var(--text-muted);font-weight:600}
+.btn-primary{padding:.6rem 1.3rem;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary:hover{background:var(--orange-dark);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-primary:disabled{background:var(--border);cursor:not-allowed}
+
+/* ─── RECAP ─── */
+.recap{background:linear-gradient(135deg,var(--navy-dark),var(--navy));color:#fff;border-radius:var(--radius);padding:2.2rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.recap::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.recap-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--orange-light);font-weight:700;margin-bottom:.5rem;position:relative}
+.recap h3{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:1rem;position:relative}
+.recap ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;position:relative}
+@media(max-width:680px){.recap ul{grid-template-columns:1fr}}
+.recap li{display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem;color:rgba(255,255,255,0.85);line-height:1.6}
+.recap li::before{content:'✓';color:var(--orange-light);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* ─── FOOTER ─── */
+footer{background:var(--bg-card);border-top:1px solid var(--border);padding:1.8rem 2rem;text-align:center;font-size:.78rem;color:var(--text-muted);margin-top:2rem}
+footer em{color:var(--orange);font-style:normal;font-weight:600}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.fade-in{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head-left">
+    <div class="page-head-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 17l6-6 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="page-head-title">Model Monitoring &amp; PSI</div>
+      <div class="page-head-tag">Lesson 03 · MokshPath</div>
+    </div>
+  </div>
+  <img src="hero.svg" alt="MokshPath" class="page-head-logo">
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span>The early warning system for your model</div>
+    <h1>Your model was great in January. Is it still doing fine in <em>June?</em></h1>
+    <p class="hero-sub">A model trained on yesterday's data starts to drift when today's customers behave differently. PSI — the Population Stability Index — is the simplest, most-used early warning signal in industry. One number tells you: "the world has shifted, retrain me." Below, you'll calculate PSI by hand (well, by clicking) and develop a gut feel for what its values actually mean.</p>
+  </div>
+</section>
+
+<section class="analogy">
+  <div class="analogy-inner">
+    <div class="analogy-content">
+      <div class="analogy-label">The Coffee Shop Analogy</div>
+      <h2>PSI is the question: <em>"Is my crowd today the same crowd I trained on?"</em></h2>
+      <p>Imagine you run a coffee chain. In January you noticed customers split: 40% ordered hot drinks, 35% iced, 15% pastries-only, 10% cold-brew specials. You built a stocking model based on that mix. In June you peek at the same breakdown — and now it's 18% hot, 60% iced, 12% pastries, 10% cold-brew. <em>The crowd has shifted</em>. Your model is still using January's logic to stock today's stores. PSI catches this in one number.</p>
+      <p>Below, you'll play the role of <strong style="color:var(--orange-light)">BrewMetrics</strong>, a data team monitoring whether your customer base is still the one the model was trained on. The blue bars are the <em>reference</em> period (what you trained on). The orange bars are the <em>current</em> period (what's showing up today). Slide the orange bars around and watch PSI move.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="case-study">
+      <div class="case-study-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 12c0 4 3 8 8 8s8-4 8-8M4 12c0-4 3-8 8-8s8 4 8 8M4 12h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="case-study-body">
+        <h4>Case Study: BrewMetrics, monitoring customer-segment drift</h4>
+        <p><strong>BrewMetrics built a model that predicts daily inventory needs</strong> for 600 cafés. The model was trained on customer segments (hot-drink fans, iced fans, pastry buyers, cold-brew specials, others). Six months later, sales are slipping in some cities. The team suspects the customer mix has changed. PSI tells them — quickly — whether to retrain.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 1: PSI CALCULATOR ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">1</span>The PSI calculator</div>
+    <h2 class="section-title">Slide the bars, watch PSI <em style="color:var(--orange);font-style:normal">react</em></h2>
+    <p class="section-sub">Five customer segments below. Blue is January (reference). Orange is June (current). Each segment has a slider — drag to change the % of customers in that bin <em>today</em>. PSI updates live. Try moving most customers into one bin → PSI spikes.</p>
+
+    <div class="lab">
+      <div class="lab-header">
+        <div class="lab-header-title"><span class="lab-dot"></span>PSI Live Calculator</div>
+        <div class="lab-header-meta">Sliders auto-normalise to 100%</div>
+      </div>
+      <div class="lab-body">
+
+        <!-- GAUGE -->
+        <div class="psi-meter-wrap">
+          <div class="psi-gauge">
+            <svg viewBox="0 0 280 160">
+              <!-- Arc background -->
+              <path d="M 30 140 A 110 110 0 0 1 250 140" stroke="#E5DDD4" stroke-width="14" fill="none" stroke-linecap="round"/>
+              <!-- Green zone 0-0.1 -->
+              <path d="M 30 140 A 110 110 0 0 1 91 39" stroke="#4CAF50" stroke-width="14" fill="none" stroke-linecap="round"/>
+              <!-- Amber zone 0.1-0.25 -->
+              <path d="M 91 39 A 110 110 0 0 1 195 41" stroke="#E8A040" stroke-width="14" fill="none" stroke-linecap="round"/>
+              <!-- Red zone 0.25+ -->
+              <path d="M 195 41 A 110 110 0 0 1 250 140" stroke="#E53935" stroke-width="14" fill="none" stroke-linecap="round"/>
+              <!-- Needle -->
+              <g class="psi-gauge-needle" id="psiNeedle">
+                <line x1="140" y1="140" x2="140" y2="50" stroke="#2B2D42" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="140" cy="140" r="8" fill="#2B2D42"/>
+                <circle cx="140" cy="140" r="3" fill="#E87A2E"/>
+              </g>
+              <text x="30" y="158" font-size="10" fill="#9597A6" font-family="JetBrains Mono">0.0</text>
+              <text x="135" y="22" font-size="10" fill="#9597A6" font-family="JetBrains Mono">PSI</text>
+              <text x="240" y="158" font-size="10" fill="#9597A6" font-family="JetBrains Mono">0.5+</text>
+            </svg>
+          </div>
+          <div class="psi-value" id="psiValue">0.000</div>
+          <div class="psi-status stable" id="psiStatus">STABLE — No action needed</div>
+          <div class="psi-formula">
+            PSI = Σ (current% − reference%) × ln(<em>current%</em> ÷ <em>reference%</em>) &nbsp;·&nbsp; summed over every bin
+          </div>
+        </div>
+
+        <!-- LEGEND -->
+        <div class="histo-legend">
+          <div class="histo-legend-item"><span class="histo-legend-sw" style="background:var(--blue)"></span>Reference (Jan) — fixed</div>
+          <div class="histo-legend-item"><span class="histo-legend-sw" style="background:var(--orange)"></span>Current (Jun) — drag the sliders</div>
+        </div>
+
+        <!-- HISTOGRAM BINS -->
+        <div class="histo-row" id="histoRow"></div>
+
+        <p class="histo-help">💡 The sliders auto-balance so the orange (current) bars always total 100%. The blue (reference) bars are locked.</p>
+
+        <!-- SCENARIO PICKER -->
+        <div style="margin-top:1.6rem">
+          <div style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem">Or try a real-world scenario:</div>
+          <div class="scenarios">
+            <button class="scen-btn active" onclick="applyScenario('normal', this)">Normal week</button>
+            <button class="scen-btn" onclick="applyScenario('summer', this)">Summer iced-drink surge</button>
+            <button class="scen-btn" onclick="applyScenario('newshop', this)">New café opens across the street</button>
+            <button class="scen-btn" onclick="applyScenario('pandemic', this)">Pandemic — drink habits flip</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 2: CALC TABLE ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">2</span>What PSI is actually calculating</div>
+    <h2 class="section-title">The five-column trick (you can do it <em style="color:var(--orange);font-style:normal">in your head</em>)</h2>
+    <p class="section-sub">PSI is a sum, one row per bin. For each bin: take the difference between current % and reference %, multiply by the log of their ratio, and add up across every bin. The result is the table below — auto-updating from the sliders above.</p>
+
+    <div class="calc-table-wrap">
+      <table class="calc-table">
+        <thead>
+          <tr>
+            <th>Segment</th>
+            <th>Ref % (a)</th>
+            <th>Cur % (b)</th>
+            <th>(b − a)</th>
+            <th>ln(b / a)</th>
+            <th>Contribution</th>
+          </tr>
+        </thead>
+        <tbody id="calcBody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">Total PSI</td>
+            <td id="calcTotal">0.000</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p style="margin-top:.9rem;font-size:.78rem;color:var(--text-muted);font-style:italic">A small fudge — the "ε = 0.0001" — is added when a bin would otherwise be empty, so we don't take ln(0). Most real implementations do this.</p>
+  </div>
+</section>
+
+<!-- ═══ STEP 3: THRESHOLD GUIDE ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">3</span>Reading the number</div>
+    <h2 class="section-title">Three buckets, three actions</h2>
+    <p class="section-sub">PSI is unitless. These thresholds are the industry default — most teams use them, most papers cite them, and most monitoring dashboards highlight crossings here.</p>
+
+    <div class="thresholds">
+      <div class="threshold">
+        <h5>🟢 PSI &lt; 0.10</h5>
+        <div class="th-range">Stable population</div>
+        <p>Your current population looks essentially like the one the model was trained on. Predictions should be just as reliable as on day one.</p>
+        <p>Do nothing — keep monitoring.</p>
+      </div>
+      <div class="threshold">
+        <h5>🟡 0.10 ≤ PSI &lt; 0.25</h5>
+        <div class="th-range">Moderate shift</div>
+        <p>Something is changing. Maybe a campaign brought new customers, maybe the season is changing. The model may still be okay, but watch closely.</p>
+        <p>Investigate which segment moved. Watch other metrics.</p>
+      </div>
+      <div class="threshold">
+        <h5>🔴 PSI ≥ 0.25</h5>
+        <div class="th-range">Significant shift</div>
+        <p>The crowd you're serving now is materially different from the one the model knew. Predictions are very likely degrading even if you haven't seen it in headline metrics yet.</p>
+        <p>Retrain on recent data, or roll out a new model.</p>
+      </div>
+    </div>
+
+    <div class="case-study" style="border-left-color:var(--blue);background:var(--blue-light);margin-top:1.6rem">
+      <div class="case-study-icon" style="background:rgba(66,133,244,0.12);color:var(--blue)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+      </div>
+      <div class="case-study-body">
+        <h4>How BrewMetrics uses it in practice</h4>
+        <p>BrewMetrics computes PSI <strong>weekly per city</strong>. A Slack alert fires when any city's PSI crosses 0.10. When 0.25 is crossed, the on-call data scientist is paged. PSI is also computed <strong>per input feature</strong> — that lets the team find <em>which</em> feature shifted, not just <em>that</em> something shifted.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QUIZ ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">4</span>Check your understanding</div>
+    <h2 class="section-title">Quick knowledge check</h2>
+    <p class="section-sub">Three questions to lock in the intuition.</p>
+
+    <div class="quiz">
+      <div id="quizArea"></div>
+      <div class="quiz-nav">
+        <span class="quiz-progress" id="quizProgress">Question 1 of 3</span>
+        <button class="btn-primary" id="quizNext" onclick="nextQuiz()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RECAP ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="recap">
+      <div class="recap-label">What you just learned</div>
+      <h3>You can now monitor any model for drift</h3>
+      <ul>
+        <li>PSI compares a <strong>reference</strong> distribution to a <strong>current</strong> one — bin by bin.</li>
+        <li>Per bin: <strong>(cur − ref) × ln(cur / ref)</strong>. Sum across bins = PSI.</li>
+        <li><strong>&lt; 0.10</strong> stable, <strong>0.10–0.25</strong> watch, <strong>≥ 0.25</strong> retrain.</li>
+        <li>PSI is one number — but it hides <strong>which</strong> bin shifted. Always inspect bin contributions.</li>
+        <li>Compute PSI per feature, weekly, automatically — alert when thresholds cross.</li>
+        <li>PSI gives an early warning <strong>before</strong> accuracy metrics start to slide.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Lesson 03 of the AI Engineering series · <em>MokshPath</em> · Built for learners from every background.
+</footer>
+
+<script>
+/* ─── DATA ─── */
+const bins = [
+  { key:'hot', label:'Hot drinks', emoji:'☕' },
+  { key:'iced', label:'Iced drinks', emoji:'🧊' },
+  { key:'pastry', label:'Pastry only', emoji:'🥐' },
+  { key:'coldbrew', label:'Cold-brew', emoji:'🥤' },
+  { key:'other', label:'Other', emoji:'✨' }
+];
+const reference = { hot: 40, iced: 35, pastry: 15, coldbrew: 7, other: 3 };
+let current = { ...reference };
+
+const scenarios = {
+  normal: { hot: 40, iced: 35, pastry: 15, coldbrew: 7, other: 3 },
+  summer: { hot: 22, iced: 52, pastry: 13, coldbrew: 10, other: 3 },
+  newshop: { hot: 30, iced: 28, pastry: 12, coldbrew: 6, other: 24 },
+  pandemic: { hot: 12, iced: 18, pastry: 8, coldbrew: 4, other: 58 }
+};
+
+/* ─── RENDER BINS ─── */
+function renderBins(){
+  const row = document.getElementById('histoRow');
+  row.innerHTML = bins.map(b => {
+    const refP = reference[b.key];
+    const curP = current[b.key];
+    const refH = Math.max(8, refP*1.8);
+    const curH = Math.max(8, curP*1.8);
+    return `
+      <div class="histo-bin">
+        <div class="histo-bin-label">${b.emoji} ${b.label}</div>
+        <div class="histo-bars">
+          <div class="histo-bar ref" style="height:${refH}px"><span class="histo-bar-pct">${refP}%</span></div>
+          <div class="histo-bar cur" style="height:${curH}px" id="bar-${b.key}"><span class="histo-bar-pct" id="pct-${b.key}">${curP}%</span></div>
+        </div>
+        <input type="range" class="histo-bin-slider" id="sl-${b.key}" min="0" max="80" step="1" value="${curP}" oninput="onSlide('${b.key}', this.value)">
+      </div>
+    `;
+  }).join('');
+}
+
+/* ─── ON SLIDE — normalise to 100% ─── */
+function onSlide(changedKey, newVal){
+  newVal = parseInt(newVal);
+  current[changedKey] = newVal;
+  // distribute remainder proportionally across the others
+  const otherKeys = bins.map(b => b.key).filter(k => k !== changedKey);
+  const otherTotal = otherKeys.reduce((s,k) => s + current[k], 0);
+  const remainder = 100 - newVal;
+  if (otherTotal > 0){
+    otherKeys.forEach(k => {
+      current[k] = (current[k] / otherTotal) * remainder;
+    });
+  } else {
+    otherKeys.forEach(k => { current[k] = remainder / otherKeys.length; });
+  }
+  // round neatly while preserving total
+  let intRounded = otherKeys.map(k => Math.round(current[k]));
+  const intSum = intRounded.reduce((s,v) => s+v, 0) + newVal;
+  const diff = 100 - intSum;
+  if (intRounded.length) intRounded[0] += diff;
+  otherKeys.forEach((k,i) => { current[k] = Math.max(0, intRounded[i]); });
+  current[changedKey] = newVal;
+  refreshAll();
+}
+
+function refreshAll(){
+  // update bars
+  bins.forEach(b => {
+    const cur = current[b.key];
+    const bar = document.getElementById('bar-'+b.key);
+    if (bar){
+      bar.style.height = Math.max(8, cur*1.8) + 'px';
+      document.getElementById('pct-'+b.key).textContent = Math.round(cur)+'%';
+      const sl = document.getElementById('sl-'+b.key);
+      if (sl && sl.value != Math.round(cur)) sl.value = Math.round(cur);
+    }
+  });
+  // PSI
+  const psi = computePSI();
+  document.getElementById('psiValue').textContent = psi.toFixed(3);
+  // needle rotation: map 0..0.5+ to -90..+90 deg
+  const angle = Math.min(psi, 0.5) / 0.5 * 180 - 90;
+  document.getElementById('psiNeedle').style.transform = `rotate(${angle}deg)`;
+  const status = document.getElementById('psiStatus');
+  status.classList.remove('stable','watch','action');
+  if (psi < 0.10){ status.classList.add('stable'); status.textContent = 'STABLE — No action needed'; }
+  else if (psi < 0.25){ status.classList.add('watch'); status.textContent = 'WATCH — Investigate the shift'; }
+  else { status.classList.add('action'); status.textContent = 'ACTION — Retrain the model'; }
+  renderCalcTable();
+}
+
+function computePSI(){
+  let total = 0;
+  const eps = 0.0001;
+  bins.forEach(b => {
+    const a = reference[b.key]/100 || eps;
+    const bv = current[b.key]/100 || eps;
+    total += (bv - a) * Math.log(bv / a);
+  });
+  return total;
+}
+
+function renderCalcTable(){
+  const body = document.getElementById('calcBody');
+  const eps = 0.0001;
+  let total = 0;
+  body.innerHTML = bins.map(b => {
+    const a = reference[b.key]/100 || eps;
+    const bv = current[b.key]/100 || eps;
+    const diff = bv - a;
+    const lnr = Math.log(bv / a);
+    const contrib = diff * lnr;
+    total += contrib;
+    const cls = Math.abs(contrib) > 0.05 ? 'high' : (Math.abs(contrib) > 0.02 ? 'mid' : '');
+    return `<tr>
+      <td>${b.emoji} ${b.label}</td>
+      <td>${(a*100).toFixed(1)}%</td>
+      <td>${(bv*100).toFixed(1)}%</td>
+      <td>${(diff*100).toFixed(1)} pp</td>
+      <td>${lnr.toFixed(3)}</td>
+      <td class="${cls}">${contrib.toFixed(4)}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('calcTotal').textContent = total.toFixed(3);
+}
+
+/* ─── SCENARIOS ─── */
+function applyScenario(name, btn){
+  document.querySelectorAll('.scen-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  current = { ...scenarios[name] };
+  renderBins();
+  refreshAll();
+}
+
+/* INIT */
+renderBins();
+refreshAll();
+
+/* ─── QUIZ ─── */
+const quizQs = [
+  {
+    q: 'BrewMetrics computes PSI on customer segments and gets <strong>0.04</strong>. What should the team do?',
+    opts: [
+      'Retrain the model immediately — anything above zero is bad.',
+      'Nothing urgent — 0.04 is well within the "stable" range. Keep monitoring.',
+      'Shut down the model — the value is too suspicious.'
+    ],
+    correct: 1,
+    fb: 'Right. Below 0.10 the population looks essentially identical to the training one. PSI is rarely exactly zero — small wobbles are expected.'
+  },
+  {
+    q: 'A single feature\'s PSI hits <strong>0.31</strong>. The team\'s overall accuracy metric still looks fine. What\'s the correct interpretation?',
+    opts: [
+      'False alarm — if accuracy is fine, the model is fine.',
+      'Drift has clearly happened — accuracy will likely degrade soon. PSI is an <em>early</em> warning. Investigate and prepare to retrain.',
+      'PSI is wrong — recompute it with a different formula.'
+    ],
+    correct: 1,
+    fb: 'Exactly. PSI catches input drift before it visibly hurts the model. By the time accuracy slips noticeably, you\'re behind. Treat 0.25+ as a real signal even if downstream metrics still look okay today.'
+  },
+  {
+    q: 'Why do PSI implementations usually replace zero bin counts with a tiny number like <span class="mono">ε = 0.0001</span>?',
+    opts: [
+      'To make PSI bigger and trigger more alerts.',
+      'Because <span class="mono">ln(0)</span> is undefined — the calculation would blow up. The tiny floor lets the formula handle empty bins gracefully.',
+      'It\'s a regulatory requirement.'
+    ],
+    correct: 1,
+    fb: 'Yes — you can\'t take a log of zero. A small epsilon keeps the math defined and gives a large-but-finite contribution from any bin that\'s suddenly empty. Standard practice.'
+  }
+];
+let qi = 0;
+function renderQuiz(){
+  const q = quizQs[qi];
+  const area = document.getElementById('quizArea');
+  const opts = q.opts.map((o,i)=>`<button class="quiz-opt" onclick="pickQ(${i})">${o}</button>`).join('');
+  area.innerHTML = `<div class="quiz-q">${q.q}</div><div class="quiz-opts">${opts}</div><div class="quiz-fb" id="quizFb"></div>`;
+  document.getElementById('quizProgress').textContent = `Question ${qi+1} of ${quizQs.length}`;
+  document.getElementById('quizNext').disabled = true;
+  if (qi === quizQs.length-1) document.getElementById('quizNext').textContent = 'Restart ↺';
+  else document.getElementById('quizNext').textContent = 'Next →';
+}
+function pickQ(i){
+  const q = quizQs[qi];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,j) => {
+    o.disabled = true;
+    if (j === q.correct) o.classList.add('correct');
+    else if (j === i) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('quizFb');
+  fb.classList.add('show', i===q.correct?'correct':'wrong');
+  fb.innerHTML = i===q.correct ? `✓ ${q.fb}` : `Not quite — ${q.fb}`;
+  document.getElementById('quizNext').disabled = false;
+}
+function nextQuiz(){
+  qi = (qi+1) % quizQs.length;
+  renderQuiz();
+}
+renderQuiz();
+
+/* ─── FADE-IN OBSERVER ─── */
+const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), {threshold:.1});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

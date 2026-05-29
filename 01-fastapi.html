@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FastAPI, Demystified — Learn by Doing</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;
+  --red:#E53935;--red-light:#FFEBEE;--blue:#4285F4;--blue-light:#E8F0FE;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.6}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ─── HEADER ─── */
+.page-head{background:var(--bg-card);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm)}
+.page-head-left{display:flex;align-items:center;gap:.8rem}
+.page-head-icon{width:40px;height:40px;border-radius:10px;background:var(--orange-glow);display:flex;align-items:center;justify-content:center;color:var(--orange)}
+.page-head-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);line-height:1.15}
+.page-head-tag{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.page-head-logo{height:48px;width:auto;opacity:.9}
+
+/* ─── HERO ─── */
+.hero{padding:4rem 2rem 2.5rem;position:relative}
+.hero-inner{max-width:1080px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.2rem;animation:fadeUp .7s ease}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);line-height:1.15;color:var(--navy);margin-bottom:.8rem;max-width:780px;animation:fadeUp .7s ease .1s both}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.04rem;color:var(--text-secondary);line-height:1.7;max-width:680px;animation:fadeUp .7s ease .2s both}
+
+/* ─── ANALOGY CARD ─── */
+.analogy{padding:1rem 2rem 3rem}
+.analogy-inner{max-width:1080px;margin:0 auto;background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2.5rem;color:#fff;position:relative;overflow:hidden}
+.analogy-inner::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.analogy-inner::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:rgba(76,175,80,0.07)}
+.analogy-content{position:relative;z-index:1}
+.analogy-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange-light);margin-bottom:.6rem}
+.analogy h2{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:1rem;line-height:1.25}
+.analogy h2 em{font-style:normal;color:var(--orange-light)}
+.analogy p{color:rgba(255,255,255,0.78);font-size:.95rem;line-height:1.7;max-width:780px;margin-bottom:1.6rem}
+.drive-thru{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.8rem;align-items:center;margin-top:1.2rem}
+.drive-station{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:1rem;text-align:center}
+.drive-station-icon{font-size:1.8rem;margin-bottom:.4rem}
+.drive-station-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,0.55);font-weight:700;margin-bottom:.2rem}
+.drive-station-name{font-size:.88rem;font-weight:600}
+.drive-arrow{color:var(--orange-light);font-size:1.4rem}
+@media(max-width:760px){.drive-thru{grid-template-columns:1fr;text-align:center}.drive-arrow{transform:rotate(90deg)}}
+
+/* ─── SECTIONS ─── */
+section{padding:3rem 2rem}
+.container{max-width:1080px;margin:0 auto}
+.section-label{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);margin-bottom:.6rem}
+.section-label .num{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800}
+.section-title{font-family:'DM Serif Display',serif;font-size:clamp(1.5rem,2.6vw,2rem);color:var(--navy);line-height:1.25;margin-bottom:.5rem}
+.section-sub{font-size:.95rem;color:var(--text-secondary);max-width:680px;line-height:1.7;margin-bottom:2rem}
+
+/* ─── CASE STUDY CARD ─── */
+.case-study{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);padding:1.6rem;display:flex;gap:1.2rem;align-items:flex-start;margin-bottom:2rem;border-left:4px solid var(--orange)}
+.case-study-icon{width:48px;height:48px;border-radius:10px;background:var(--orange-glow);color:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.case-study-body h4{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:.3rem}
+.case-study-body p{font-size:.88rem;color:var(--text-secondary);line-height:1.65}
+.case-study-body p strong{color:var(--navy);font-weight:600}
+
+/* ─── ENDPOINT BUILDER LAB ─── */
+.lab{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-sm)}
+.lab-header{padding:1.2rem 1.6rem;background:var(--bg-light);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+.lab-header-title{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);display:flex;align-items:center;gap:.5rem}
+.lab-header-title .lab-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.lab-header-meta{font-size:.72rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.lab-body{padding:1.6rem;display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+@media(max-width:820px){.lab-body{grid-template-columns:1fr}}
+
+.lab-panel h5{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:700;margin-bottom:.7rem}
+.field-builder{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
+.field-pill{display:flex;align-items:center;gap:.5rem;padding:.5rem .8rem;border:1.5px dashed var(--border);border-radius:8px;background:var(--bg-light);font-size:.82rem;color:var(--text-secondary);cursor:pointer;transition:all .2s;user-select:none}
+.field-pill:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-glow)}
+.field-pill.active{border-style:solid;border-color:var(--orange);background:var(--orange-glow);color:var(--orange);font-weight:600}
+.field-pill .check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.field-pill.active .check{background:var(--orange);border-color:var(--orange)}
+.field-pill.active .check::after{content:'';width:3px;height:7px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg);margin-top:-2px}
+.field-pill-meta{font-size:.7rem;color:var(--text-muted);margin-left:auto;font-family:'JetBrains Mono',monospace}
+
+.endpoint-preview{background:#1E1E2E;color:#CDD6F4;border-radius:10px;padding:1.1rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.65;overflow-x:auto}
+.endpoint-preview .kw{color:#CBA6F7}
+.endpoint-preview .str{color:#A6E3A1}
+.endpoint-preview .fn{color:#89B4FA}
+.endpoint-preview .cm{color:#6C7086;font-style:italic}
+.endpoint-preview .ty{color:#F9E2AF}
+.endpoint-preview .deco{color:#FAB387}
+
+/* ─── REQUEST SIMULATOR ─── */
+.sim{margin-top:1.5rem;display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:stretch}
+@media(max-width:820px){.sim{grid-template-columns:1fr}.sim-arrow{transform:rotate(90deg);justify-self:center}}
+.sim-side{background:var(--bg-light);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem;display:flex;flex-direction:column}
+.sim-side-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:700;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem}
+.sim-side-label .badge-method{padding:.15rem .5rem;border-radius:4px;background:var(--orange);color:#fff;font-size:.62rem;letter-spacing:.04em}
+.sim-side-label .badge-status{padding:.15rem .5rem;border-radius:4px;font-size:.62rem;letter-spacing:.04em;color:#fff}
+.sim-side-label .badge-status.ok{background:var(--green)}
+.sim-side-label .badge-status.err{background:var(--red)}
+.sim-fields{flex:1;display:flex;flex-direction:column;gap:.5rem}
+.sim-field-row{display:grid;grid-template-columns:1fr 1.2fr;gap:.5rem;align-items:center}
+.sim-field-row label{font-size:.74rem;font-weight:600;color:var(--navy);font-family:'JetBrains Mono',monospace}
+.sim-field-row input,.sim-field-row select{padding:.42rem .55rem;border:1.5px solid var(--border);border-radius:6px;font-size:.78rem;font-family:'JetBrains Mono',monospace;background:#fff;color:var(--navy);transition:all .15s}
+.sim-field-row input:focus,.sim-field-row select:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,122,46,0.12)}
+.sim-arrow{display:flex;align-items:center;justify-content:center;color:var(--orange);font-size:1.4rem;font-weight:700}
+.sim-response{flex:1;font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.55;background:#1E1E2E;color:#A6E3A1;border-radius:8px;padding:.7rem .9rem;min-height:120px;white-space:pre-wrap;word-break:break-word;overflow-y:auto}
+.sim-response.err{color:#F38BA8}
+.sim-send{margin-top:.8rem;padding:.55rem 1rem;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;justify-content:center}
+.sim-send:hover{background:var(--orange-dark);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.sim-send:active{transform:scale(.98)}
+
+/* ─── ENDPOINT SWITCHBOARD ─── */
+.switchboard{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+@media(max-width:760px){.switchboard{grid-template-columns:1fr}}
+.endpoint-card{background:var(--bg-card);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.3rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.endpoint-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--orange);transform:scaleX(0);transition:transform .25s;transform-origin:left}
+.endpoint-card:hover{border-color:var(--orange);transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.endpoint-card:hover::before{transform:scaleX(1)}
+.endpoint-card.active{border-color:var(--orange);box-shadow:var(--shadow-md)}
+.endpoint-card.active::before{transform:scaleX(1)}
+.endpoint-method{display:inline-block;padding:.2rem .55rem;border-radius:5px;font-size:.65rem;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:.05em;margin-bottom:.6rem}
+.endpoint-method.get{background:var(--blue-light);color:var(--blue)}
+.endpoint-method.post{background:var(--orange-glow);color:var(--orange)}
+.endpoint-path{font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:600;color:var(--navy);margin-bottom:.4rem}
+.endpoint-desc{font-size:.78rem;color:var(--text-secondary);line-height:1.55}
+
+.endpoint-detail{background:var(--bg-light);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;display:none}
+.endpoint-detail.show{display:block;animation:fadeUp .35s ease}
+.endpoint-detail h5{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.5rem}
+.endpoint-detail p{font-size:.84rem;color:var(--text-secondary);line-height:1.65;margin-bottom:.8rem}
+.endpoint-detail .step-list{display:flex;flex-direction:column;gap:.5rem}
+.endpoint-detail .step-item{display:flex;gap:.7rem;font-size:.82rem;color:var(--text-primary)}
+.endpoint-detail .step-num{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ─── MODEL LOADER ─── */
+.loader-viz{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.loader-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:.6rem}
+@media(max-width:820px){.loader-flow{grid-template-columns:1fr;gap:.4rem}.loader-arrow{transform:rotate(90deg);justify-self:center}}
+.loader-box{background:var(--bg-light);border:1.5px solid var(--border);border-radius:10px;padding:1rem;text-align:center;transition:all .35s}
+.loader-box.lit{background:var(--orange-glow);border-color:var(--orange);box-shadow:0 6px 20px rgba(232,122,46,0.2);transform:translateY(-3px)}
+.loader-box-icon{font-size:1.6rem;margin-bottom:.4rem}
+.loader-box-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:700;margin-bottom:.15rem}
+.loader-box-name{font-size:.82rem;color:var(--navy);font-weight:600;font-family:'JetBrains Mono',monospace}
+.loader-arrow{color:var(--text-muted);font-size:1.2rem}
+.loader-controls{margin-top:1.4rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.btn-primary{padding:.6rem 1.3rem;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary:hover{background:var(--orange-dark);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-primary:disabled{background:var(--border);cursor:not-allowed}
+.loader-status{font-size:.82rem;color:var(--text-secondary);font-weight:500}
+.loader-status .pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-right:.4rem;animation:pulse 1s infinite}
+
+/* ─── PYDANTIC EXPLAINER ─── */
+.pydantic-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.5rem}
+@media(max-width:760px){.pydantic-grid{grid-template-columns:1fr}}
+.pyd-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem}
+.pyd-card h5{font-size:.92rem;font-weight:700;color:var(--navy);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.pyd-card-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.pyd-card.ok h5 .pyd-card-icon{background:var(--green-light);color:var(--green)}
+.pyd-card.err h5 .pyd-card-icon{background:var(--red-light);color:var(--red)}
+.pyd-card p{font-size:.82rem;color:var(--text-secondary);line-height:1.65;margin-bottom:.8rem}
+.pyd-payload{background:#1E1E2E;color:#CDD6F4;border-radius:8px;padding:.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.pyd-payload .ok-line{color:#A6E3A1}
+.pyd-payload .err-line{color:#F38BA8}
+.pyd-payload .key{color:#89B4FA}
+
+/* ─── QUIZ ─── */
+.quiz{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.8rem}
+.quiz-q{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--navy);margin-bottom:1rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1rem}
+.quiz-opt{padding:.8rem 1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:10px;font-size:.88rem;color:var(--text-primary);cursor:pointer;transition:all .2s;text-align:left;font-family:inherit}
+.quiz-opt:hover{border-color:var(--orange);background:var(--orange-glow);color:var(--orange)}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:#1B5E20;font-weight:600}
+.quiz-opt.wrong{border-color:var(--red);background:var(--red-light);color:#B71C1C;font-weight:600}
+.quiz-opt:disabled{cursor:default;opacity:.8}
+.quiz-fb{font-size:.85rem;line-height:1.65;padding:.9rem 1.1rem;border-radius:8px;display:none}
+.quiz-fb.show{display:block;animation:fadeUp .3s ease}
+.quiz-fb.correct{background:var(--green-light);color:#1B5E20;border-left:3px solid var(--green)}
+.quiz-fb.wrong{background:var(--red-light);color:#B71C1C;border-left:3px solid var(--red)}
+.quiz-nav{margin-top:1rem;display:flex;justify-content:space-between;align-items:center}
+.quiz-progress{font-size:.78rem;color:var(--text-muted);font-weight:600}
+
+/* ─── RECAP ─── */
+.recap{background:linear-gradient(135deg,var(--navy-dark),var(--navy));color:#fff;border-radius:var(--radius);padding:2.2rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.recap::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.recap-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--orange-light);font-weight:700;margin-bottom:.5rem;position:relative}
+.recap h3{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:1rem;position:relative}
+.recap ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;position:relative}
+@media(max-width:680px){.recap ul{grid-template-columns:1fr}}
+.recap li{display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem;color:rgba(255,255,255,0.85);line-height:1.6}
+.recap li::before{content:'✓';color:var(--orange-light);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* ─── FOOTER ─── */
+footer{background:var(--bg-card);border-top:1px solid var(--border);padding:1.8rem 2rem;text-align:center;font-size:.78rem;color:var(--text-muted);margin-top:2rem}
+footer em{color:var(--orange);font-style:normal;font-weight:600}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.fade-in{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head-left">
+    <div class="page-head-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="page-head-title">FastAPI, Demystified</div>
+      <div class="page-head-tag">Lesson 01 · MokshPath</div>
+    </div>
+  </div>
+  <img src="hero.svg" alt="MokshPath" class="page-head-logo">
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span>Learn by clicking, not coding</div>
+    <h1>Turn your machine learning model into a <em>service</em> the world can talk to.</h1>
+    <p class="hero-sub">FastAPI is the bridge between your trained model — sitting quietly on a hard drive — and the customers, apps, or teammates who need its predictions. In this lesson, you'll build, send requests to, and validate a real (simulated) loan-approval service. No coding required.</p>
+  </div>
+</section>
+
+<section class="analogy">
+  <div class="analogy-inner">
+    <div class="analogy-content">
+      <div class="analogy-label">The Drive-Through Analogy</div>
+      <h2>Think of FastAPI as the <em>drive-through window</em> for your model.</h2>
+      <p>A customer pulls up with an order. A worker takes the order, double-checks it ("you sure you want fries with a milkshake?"), passes it to the kitchen, and hands back a burger. FastAPI does the same — except the order is a JSON request, the kitchen is your trained model, and the burger is a prediction.</p>
+      <div class="drive-thru">
+        <div class="drive-station">
+          <div class="drive-station-icon">🚗</div>
+          <div class="drive-station-label">Step 1</div>
+          <div class="drive-station-name">Customer (App)</div>
+        </div>
+        <div class="drive-arrow">→</div>
+        <div class="drive-station">
+          <div class="drive-station-icon">🪟</div>
+          <div class="drive-station-label">Step 2</div>
+          <div class="drive-station-name">FastAPI Endpoint</div>
+        </div>
+        <div class="drive-arrow">→</div>
+        <div class="drive-station">
+          <div class="drive-station-icon">🍔</div>
+          <div class="drive-station-label">Step 3</div>
+          <div class="drive-station-name">Model Prediction</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="case-study">
+      <div class="case-study-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+      </div>
+      <div class="case-study-body">
+        <h4>Case Study: QuickLoan, a fintech startup</h4>
+        <p><strong>The team has trained a model</strong> that predicts whether a loan application should be approved. The model lives in a file called <span class="mono">loan_model.pkl</span>. Now the bank's website needs to ask: "Given this applicant's info, what does the model think?" — and get an answer in under a second. That's exactly what FastAPI delivers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 1: ENDPOINT BUILDER ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">1</span>Defining an endpoint</div>
+    <h2 class="section-title">Build the QuickLoan <em style="color:var(--orange);font-style:normal">predict</em> endpoint</h2>
+    <p class="section-sub">An <strong>endpoint</strong> is a labelled door into your service. Each door has an address (the URL), a method (GET, POST), and a list of fields the visitor must bring. Click the fields below to add them to your endpoint — watch the definition build itself on the right.</p>
+
+    <div class="lab">
+      <div class="lab-header">
+        <div class="lab-header-title"><span class="lab-dot"></span>Endpoint Builder Lab</div>
+        <div class="lab-header-meta">POST · /predict</div>
+      </div>
+      <div class="lab-body">
+        <div class="lab-panel">
+          <h5>Pick the fields the applicant must send</h5>
+          <div class="field-builder" id="fieldBuilder">
+            <div class="field-pill active" data-field="income" data-type="float">
+              <div class="check"></div>
+              <span>Monthly income</span>
+              <span class="field-pill-meta">float</span>
+            </div>
+            <div class="field-pill active" data-field="age" data-type="int">
+              <div class="check"></div>
+              <span>Age in years</span>
+              <span class="field-pill-meta">int</span>
+            </div>
+            <div class="field-pill" data-field="employment_years" data-type="int">
+              <div class="check"></div>
+              <span>Years employed</span>
+              <span class="field-pill-meta">int</span>
+            </div>
+            <div class="field-pill" data-field="loan_amount" data-type="float">
+              <div class="check"></div>
+              <span>Loan amount requested</span>
+              <span class="field-pill-meta">float</span>
+            </div>
+            <div class="field-pill" data-field="credit_score" data-type="int">
+              <div class="check"></div>
+              <span>Credit score</span>
+              <span class="field-pill-meta">int</span>
+            </div>
+            <div class="field-pill" data-field="has_collateral" data-type="bool">
+              <div class="check"></div>
+              <span>Has collateral?</span>
+              <span class="field-pill-meta">bool</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-panel">
+          <h5>What your endpoint definition looks like</h5>
+          <div class="endpoint-preview" id="endpointPreview"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REQUEST SIMULATOR -->
+    <div class="lab" style="margin-top:1.6rem">
+      <div class="lab-header">
+        <div class="lab-header-title"><span class="lab-dot"></span>Request Simulator</div>
+        <div class="lab-header-meta">Send a real request →</div>
+      </div>
+      <div class="lab-body" style="display:block;padding-bottom:1.6rem">
+        <p style="font-size:.88rem;color:var(--text-secondary);margin-bottom:1.1rem;line-height:1.65">Fill in an applicant's details on the left. Click <strong>Send Request</strong>. Watch FastAPI either ✓ approve / reject, or ✗ reject the request entirely because the data wasn't valid.</p>
+        <div class="sim">
+          <div class="sim-side">
+            <div class="sim-side-label">Incoming Request <span class="badge-method">POST</span></div>
+            <div class="sim-fields">
+              <div class="sim-field-row"><label>income</label><input type="number" id="f_income" value="6500" min="0"></div>
+              <div class="sim-field-row"><label>age</label><input type="number" id="f_age" value="32" min="0"></div>
+              <div class="sim-field-row"><label>employment_years</label><input type="number" id="f_emp" value="5" min="0"></div>
+              <div class="sim-field-row"><label>loan_amount</label><input type="number" id="f_loan" value="20000" min="0"></div>
+              <div class="sim-field-row"><label>credit_score</label><input type="number" id="f_credit" value="720" min="0"></div>
+              <div class="sim-field-row"><label>has_collateral</label><select id="f_coll"><option value="true">true</option><option value="false">false</option></select></div>
+            </div>
+            <button class="sim-send" onclick="sendRequest()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Send Request
+            </button>
+          </div>
+          <div class="sim-arrow">⟶</div>
+          <div class="sim-side">
+            <div class="sim-side-label" id="respLabel">Response <span class="badge-status ok" id="respStatus">200 OK</span></div>
+            <div class="sim-response" id="simResponse">{
+  "status": "ready",
+  "message": "Click Send Request →"
+}</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;font-size:.78rem;color:var(--text-muted);line-height:1.6">
+          💡 <strong style="color:var(--navy)">Try this:</strong> set <span class="mono">age</span> to a negative number, or change <span class="mono">credit_score</span> to "abc" — watch the validation catch it before it ever reaches your model.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 2: PYDANTIC ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">2</span>Request &amp; response models with Pydantic</div>
+    <h2 class="section-title">Pydantic is the <em style="color:var(--orange);font-style:normal">bouncer</em> at the door</h2>
+    <p class="section-sub">Before a request even reaches your model, Pydantic checks: are all the required fields here? Are the types right? Is anyone trying to sneak in a string where a number should be? If something's off — Pydantic turns them away with a clear, polite explanation. No more crashes deep inside your code.</p>
+
+    <div class="pydantic-grid">
+      <div class="pyd-card ok">
+        <h5>
+          <span class="pyd-card-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5 9-11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          A valid request — welcomed in
+        </h5>
+        <p>All required fields present, all types match the schema. Pydantic hands it off to the model without complaint.</p>
+        <div class="pyd-payload"><span class="ok-line">{
+  <span class="key">"income"</span>: 6500.0,
+  <span class="key">"age"</span>: 32,
+  <span class="key">"employment_years"</span>: 5,
+  <span class="key">"loan_amount"</span>: 20000.0,
+  <span class="key">"credit_score"</span>: 720,
+  <span class="key">"has_collateral"</span>: true
+}</span></div>
+      </div>
+      <div class="pyd-card err">
+        <h5>
+          <span class="pyd-card-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </span>
+          An invalid request — turned away
+        </h5>
+        <p>Age is missing, credit_score is a string, and has_collateral is a typo. Pydantic returns <span class="mono">422 Unprocessable Entity</span> with a list of every problem.</p>
+        <div class="pyd-payload"><span class="err-line">{
+  <span class="key">"income"</span>: 6500.0,
+  <span class="key">"credit_score"</span>: "seven-twenty",  ← not a number
+  <span class="key">"has_colateral"</span>: true            ← typo in key
+                                  ← age missing
+}</span></div>
+      </div>
+    </div>
+
+    <div class="case-study" style="border-left-color:var(--green);background:var(--green-light);margin-top:1rem">
+      <div class="case-study-icon" style="background:rgba(76,175,80,0.18);color:var(--green)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M8 12l3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="case-study-body">
+        <h4>Why this matters at QuickLoan</h4>
+        <p>If a junior frontend developer sends <span class="mono">"age": "thirty-two"</span> by mistake, Pydantic catches it instantly with a readable error. <strong>Without Pydantic</strong>, the broken value would crash deep inside the model, the user would see a scary 500 error, and an engineer would spend an hour figuring out what went wrong. With Pydantic — five-second fix.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 3: ENDPOINT SWITCHBOARD ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">3</span>A real service has many doors</div>
+    <h2 class="section-title">Every service exposes <em style="color:var(--orange);font-style:normal">several</em> endpoints</h2>
+    <p class="section-sub">A model isn't the only thing your service does. It also needs to tell monitoring tools it's alive, share which version it's running, and explain itself to other developers. Click each endpoint below to see what it does in plain English.</p>
+
+    <div class="switchboard" id="switchboard">
+      <div class="endpoint-card" data-ep="predict" onclick="showEp('predict')">
+        <span class="endpoint-method post">POST</span>
+        <div class="endpoint-path">/predict</div>
+        <div class="endpoint-desc">Takes applicant info, returns the loan-approval prediction.</div>
+      </div>
+      <div class="endpoint-card" data-ep="health" onclick="showEp('health')">
+        <span class="endpoint-method get">GET</span>
+        <div class="endpoint-path">/health</div>
+        <div class="endpoint-desc">Says "I'm alive" so monitoring tools know the service is up.</div>
+      </div>
+      <div class="endpoint-card" data-ep="info" onclick="showEp('info')">
+        <span class="endpoint-method get">GET</span>
+        <div class="endpoint-path">/model-info</div>
+        <div class="endpoint-desc">Reports which model version is loaded right now.</div>
+      </div>
+    </div>
+
+    <div class="endpoint-detail show" id="epDetail">
+      <h5 id="epTitle">POST /predict — The main prediction door</h5>
+      <p id="epDesc">When a request arrives at <span class="mono">/predict</span>, three things happen in sequence:</p>
+      <div class="step-list" id="epSteps">
+        <div class="step-item"><span class="step-num">1</span><span>Pydantic validates the JSON body — wrong field? Wrong type? Reject with 422 and a useful message.</span></div>
+        <div class="step-item"><span class="step-num">2</span><span>The validated values are passed to the model object (which is sitting in memory, ready to predict).</span></div>
+        <div class="step-item"><span class="step-num">3</span><span>The model's output is wrapped in another Pydantic response model and returned as JSON: <span class="mono">{"approved": true, "score": 0.87}</span>.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 4: MODEL LOADING ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">4</span>Loading the serialised model</div>
+    <h2 class="section-title">Wake the model up <em style="color:var(--orange);font-style:normal">once</em> — not every request</h2>
+    <p class="section-sub">A serialised model is a frozen-in-time recipe — saved to a file like <span class="mono">.pkl</span> or <span class="mono">.joblib</span>. The first time the service starts, FastAPI reads the file, reconstructs the model in memory, and keeps it warm. Every request after that uses the already-loaded model. <strong>Loading once = fast.</strong> Loading on every request = unusable.</p>
+
+    <div class="loader-viz">
+      <div class="loader-flow">
+        <div class="loader-box" id="lb1">
+          <div class="loader-box-icon">📁</div>
+          <div class="loader-box-label">On disk</div>
+          <div class="loader-box-name">loan_model.pkl</div>
+        </div>
+        <div class="loader-arrow">→</div>
+        <div class="loader-box" id="lb2">
+          <div class="loader-box-icon">⚡</div>
+          <div class="loader-box-label">On startup</div>
+          <div class="loader-box-name">pickle.load()</div>
+        </div>
+        <div class="loader-arrow">→</div>
+        <div class="loader-box" id="lb3">
+          <div class="loader-box-icon">🧠</div>
+          <div class="loader-box-label">In memory</div>
+          <div class="loader-box-name">model.predict()</div>
+        </div>
+      </div>
+      <div class="loader-controls">
+        <button class="btn-primary" onclick="bootService()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 3l14 9-14 9V3z" fill="currentColor"/></svg>
+          Start the service
+        </button>
+        <div class="loader-status" id="loaderStatus">Service stopped. Click ▶ to start.</div>
+      </div>
+    </div>
+
+    <div class="case-study" style="border-left-color:var(--blue);background:var(--blue-light)">
+      <div class="case-study-icon" style="background:rgba(66,133,244,0.12);color:var(--blue)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="case-study-body">
+        <h4>The pickle file, in plain words</h4>
+        <p>When QuickLoan's data scientist finished training, she called something like <span class="mono">pickle.dump(model, "loan_model.pkl")</span> — that froze the entire trained model into a file. FastAPI thaws it once when the service boots, and the model is alive again, ready to answer thousands of requests per second.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QUIZ ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">5</span>Check your understanding</div>
+    <h2 class="section-title">Quick knowledge check</h2>
+    <p class="section-sub">Three questions. Pick an answer and the explanation appears.</p>
+
+    <div class="quiz">
+      <div id="quizArea"></div>
+      <div class="quiz-nav">
+        <span class="quiz-progress" id="quizProgress">Question 1 of 3</span>
+        <button class="btn-primary" id="quizNext" onclick="nextQuiz()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RECAP ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="recap">
+      <div class="recap-label">What you just learned</div>
+      <h3>You can now explain FastAPI to your team</h3>
+      <ul>
+        <li>An <strong>endpoint</strong> is a labelled URL that takes a request and returns a response.</li>
+        <li><strong>Pydantic</strong> validates incoming JSON before it ever touches your model.</li>
+        <li><strong>POST /predict</strong> is the main door; <strong>GET /health</strong> and <strong>/model-info</strong> support operations.</li>
+        <li>The model is loaded <strong>once at startup</strong> — every request reuses the live object.</li>
+        <li>A clear error from Pydantic beats a mystery crash deep inside your model.</li>
+        <li>FastAPI auto-generates interactive docs at <span class="mono" style="color:var(--orange-light)">/docs</span> — try it on any real service.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Lesson 01 of the AI Engineering series · <em>MokshPath</em> · Built for learners from every background.
+</footer>
+
+<script>
+/* ─── ENDPOINT BUILDER ─── */
+const pills = document.querySelectorAll('#fieldBuilder .field-pill');
+const preview = document.getElementById('endpointPreview');
+function renderEndpoint(){
+  const active = [...pills].filter(p => p.classList.contains('active'));
+  let body = '';
+  active.forEach(p => {
+    const name = p.dataset.field;
+    const t = p.dataset.type;
+    body += `    <span class="ty">${name}</span>: <span class="ty">${t}</span>\n`;
+  });
+  if (!active.length) body = '    <span class="cm"># Pick at least one field →</span>\n';
+  preview.innerHTML = `<span class="cm"># Pydantic request schema</span>
+<span class="kw">class</span> <span class="fn">LoanRequest</span>(BaseModel):
+${body}
+<span class="cm"># The endpoint itself</span>
+<span class="deco">@app.post(</span><span class="str">"/predict"</span><span class="deco">)</span>
+<span class="kw">def</span> <span class="fn">predict</span>(req: <span class="ty">LoanRequest</span>):
+    result = model.predict(req)
+    <span class="kw">return</span> result`;
+}
+pills.forEach(p => p.addEventListener('click', () => {
+  p.classList.toggle('active');
+  renderEndpoint();
+}));
+renderEndpoint();
+
+/* ─── REQUEST SIMULATOR ─── */
+function sendRequest(){
+  const income = parseFloat(document.getElementById('f_income').value);
+  const age = parseInt(document.getElementById('f_age').value);
+  const emp = parseInt(document.getElementById('f_emp').value);
+  const loan = parseFloat(document.getElementById('f_loan').value);
+  const credit = parseInt(document.getElementById('f_credit').value);
+  const coll = document.getElementById('f_coll').value === 'true';
+
+  const resp = document.getElementById('simResponse');
+  const status = document.getElementById('respStatus');
+  const errors = [];
+
+  if (isNaN(income) || income < 0) errors.push({field:'income', msg:'must be a number ≥ 0'});
+  if (isNaN(age) || age < 18 || age > 100) errors.push({field:'age', msg:'must be between 18 and 100'});
+  if (isNaN(emp) || emp < 0) errors.push({field:'employment_years', msg:'must be a non-negative int'});
+  if (isNaN(loan) || loan <= 0) errors.push({field:'loan_amount', msg:'must be > 0'});
+  if (isNaN(credit) || credit < 300 || credit > 850) errors.push({field:'credit_score', msg:'must be between 300 and 850'});
+
+  resp.classList.remove('err');
+  status.classList.remove('err','ok');
+
+  if (errors.length){
+    status.classList.add('err');
+    status.textContent = '422 Unprocessable';
+    resp.classList.add('err');
+    const errLines = errors.map(e => `    { "field": "${e.field}", "error": "${e.msg}" }`).join(',\n');
+    resp.textContent = `{
+  "detail": [\n${errLines}\n  ]
+}`;
+    return;
+  }
+
+  // simple scoring rule: weighted score
+  let score = 0.0;
+  score += Math.min(income/10000, 1) * 0.2;
+  score += Math.min(emp/10, 1) * 0.15;
+  score += Math.min(credit/850, 1) * 0.4;
+  score += coll ? 0.15 : 0;
+  score += (loan < income*40) ? 0.1 : -0.1;
+  score = Math.max(0, Math.min(1, score));
+  const approved = score > 0.55;
+
+  status.classList.add('ok');
+  status.textContent = '200 OK';
+  resp.textContent = `{
+  "approved": ${approved},
+  "score": ${score.toFixed(3)},
+  "model_version": "v2.1.0",
+  "decision_factors": {
+    "income_factor": ${(Math.min(income/10000,1)).toFixed(2)},
+    "credit_factor": ${(credit/850).toFixed(2)},
+    "collateral_bonus": ${coll ? 0.15 : 0}
+  }
+}`;
+}
+
+/* ─── ENDPOINT SWITCHBOARD ─── */
+const epData = {
+  predict: {
+    title: 'POST /predict — The main prediction door',
+    desc: 'When a request arrives at <span class="mono">/predict</span>, three things happen in sequence:',
+    steps: [
+      'Pydantic validates the JSON body — wrong field? Wrong type? Reject with 422 and a useful message.',
+      'The validated values are passed to the model object (which is sitting in memory, ready to predict).',
+      'The model\'s output is wrapped in another Pydantic response model and returned as JSON: <span class="mono">{"approved": true, "score": 0.87}</span>.'
+    ]
+  },
+  health: {
+    title: 'GET /health — The "I\'m alive" pulse',
+    desc: 'A trivially fast endpoint that monitoring tools (Kubernetes, AWS, Datadog) ping every few seconds:',
+    steps: [
+      'Receive the GET request — no body needed.',
+      'Check fast internals: is the model loaded? Are downstream dependencies reachable?',
+      'Return <span class="mono">{"status": "healthy"}</span> with a 200 — or a 503 if something\'s broken.'
+    ]
+  },
+  info: {
+    title: 'GET /model-info — Which model am I running?',
+    desc: 'Lets debugging humans and audit logs know exactly which model version is in memory:',
+    steps: [
+      'Receive the GET request.',
+      'Read the metadata that was stored when the model was loaded (version, training date, accuracy).',
+      'Return it as JSON — useful when an old model gets accidentally redeployed.'
+    ]
+  }
+};
+function showEp(key){
+  document.querySelectorAll('.endpoint-card').forEach(c => c.classList.remove('active'));
+  document.querySelector(`[data-ep="${key}"]`).classList.add('active');
+  const d = epData[key];
+  document.getElementById('epTitle').textContent = d.title;
+  document.getElementById('epDesc').innerHTML = d.desc;
+  document.getElementById('epSteps').innerHTML = d.steps.map((s,i)=>`<div class="step-item"><span class="step-num">${i+1}</span><span>${s}</span></div>`).join('');
+}
+document.querySelector('[data-ep="predict"]').classList.add('active');
+
+/* ─── MODEL LOADER ANIMATION ─── */
+function bootService(){
+  const status = document.getElementById('loaderStatus');
+  const lb1 = document.getElementById('lb1'), lb2 = document.getElementById('lb2'), lb3 = document.getElementById('lb3');
+  [lb1,lb2,lb3].forEach(b => b.classList.remove('lit'));
+  status.innerHTML = '<span class="pulse"></span>Reading loan_model.pkl from disk...';
+  lb1.classList.add('lit');
+  setTimeout(()=>{
+    lb1.classList.remove('lit');
+    lb2.classList.add('lit');
+    status.innerHTML = '<span class="pulse"></span>Deserialising the model...';
+  }, 900);
+  setTimeout(()=>{
+    lb2.classList.remove('lit');
+    lb3.classList.add('lit');
+    status.innerHTML = '<span class="pulse" style="background:var(--green);animation:none;opacity:1"></span>Model loaded. Serving on port 8000. Ready for requests.';
+  }, 1800);
+}
+
+/* ─── QUIZ ─── */
+const quizQs = [
+  {
+    q: 'A frontend developer sends a request with <span class="mono">"age": "thirty"</span> instead of a number. What happens?',
+    opts: [
+      'The model receives the string and crashes with a hard-to-read error.',
+      'Pydantic catches it, returns a 422 with a clear field-level error, and the model never sees the bad data.',
+      'FastAPI ignores the bad field and runs the model with default values.'
+    ],
+    correct: 1,
+    fb: 'Right — Pydantic acts as a typed gatekeeper. The model is shielded from malformed input, and the developer gets a precise error pointing at the offending field.'
+  },
+  {
+    q: 'Why do we load the serialised model file at startup instead of on every request?',
+    opts: [
+      'Because models can only be loaded once in the lifetime of a Python process.',
+      'Because reading a file from disk and deserialising it is much slower than calling a method on an already-loaded object.',
+      'Because FastAPI charges per file-load operation.'
+    ],
+    correct: 1,
+    fb: 'Exactly. Disk I/O + deserialisation can take hundreds of milliseconds. Doing it once at boot makes every subsequent prediction a sub-millisecond function call.'
+  },
+  {
+    q: 'What is the role of <span class="mono">/health</span> in a production ML service?',
+    opts: [
+      'It checks the user\'s health insurance status before approving the loan.',
+      'It is the model\'s main prediction endpoint.',
+      'It is a lightweight endpoint monitoring tools ping to confirm the service is alive — used for auto-restart and traffic routing.'
+    ],
+    correct: 2,
+    fb: 'Yes. /health doesn\'t do business logic — it answers "am I up?" so orchestrators can route traffic away from sick instances and restart them.'
+  }
+];
+let qi = 0;
+function renderQuiz(){
+  const q = quizQs[qi];
+  const area = document.getElementById('quizArea');
+  const opts = q.opts.map((o,i)=>`<button class="quiz-opt" onclick="pickQ(${i})">${o}</button>`).join('');
+  area.innerHTML = `<div class="quiz-q">${q.q}</div><div class="quiz-opts">${opts}</div><div class="quiz-fb" id="quizFb"></div>`;
+  document.getElementById('quizProgress').textContent = `Question ${qi+1} of ${quizQs.length}`;
+  document.getElementById('quizNext').disabled = true;
+  if (qi === quizQs.length-1) document.getElementById('quizNext').textContent = 'Restart ↺';
+  else document.getElementById('quizNext').textContent = 'Next →';
+}
+function pickQ(i){
+  const q = quizQs[qi];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,j) => {
+    o.disabled = true;
+    if (j === q.correct) o.classList.add('correct');
+    else if (j === i) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('quizFb');
+  fb.classList.add('show', i===q.correct?'correct':'wrong');
+  fb.innerHTML = i===q.correct ? `✓ ${q.fb}` : `Not quite — ${q.fb}`;
+  document.getElementById('quizNext').disabled = false;
+}
+function nextQuiz(){
+  qi = (qi+1) % quizQs.length;
+  renderQuiz();
+}
+renderQuiz();
+
+/* ─── FADE-IN OBSERVER ─── */
+const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), {threshold:.1});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

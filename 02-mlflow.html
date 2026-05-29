@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLflow, Demystified — Learn by Doing</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;
+  --red:#E53935;--red-light:#FFEBEE;--blue:#4285F4;--blue-light:#E8F0FE;
+  --amber:#E8A040;--amber-light:#FFF4E5;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.6}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ─── HEADER ─── */
+.page-head{background:var(--bg-card);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm)}
+.page-head-left{display:flex;align-items:center;gap:.8rem}
+.page-head-icon{width:40px;height:40px;border-radius:10px;background:var(--orange-glow);display:flex;align-items:center;justify-content:center;color:var(--orange)}
+.page-head-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);line-height:1.15}
+.page-head-tag{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.page-head-logo{height:48px;width:auto;opacity:.9}
+
+/* ─── HERO ─── */
+.hero{padding:4rem 2rem 2.5rem;position:relative}
+.hero-inner{max-width:1080px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.2rem;animation:fadeUp .7s ease}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);line-height:1.15;color:var(--navy);margin-bottom:.8rem;max-width:780px;animation:fadeUp .7s ease .1s both}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.04rem;color:var(--text-secondary);line-height:1.7;max-width:680px;animation:fadeUp .7s ease .2s both}
+
+/* ─── ANALOGY CARD ─── */
+.analogy{padding:1rem 2rem 3rem}
+.analogy-inner{max-width:1080px;margin:0 auto;background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2.5rem;color:#fff;position:relative;overflow:hidden}
+.analogy-inner::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.analogy-inner::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:rgba(76,175,80,0.07)}
+.analogy-content{position:relative;z-index:1}
+.analogy-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange-light);margin-bottom:.6rem}
+.analogy h2{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:1rem;line-height:1.25}
+.analogy h2 em{font-style:normal;color:var(--orange-light)}
+.analogy p{color:rgba(255,255,255,0.78);font-size:.95rem;line-height:1.7;max-width:780px;margin-bottom:1.6rem}
+.bakery-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.8rem;align-items:center;margin-top:1.2rem}
+.bakery-station{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:1rem;text-align:center}
+.bakery-station-icon{font-size:1.8rem;margin-bottom:.4rem}
+.bakery-station-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,0.55);font-weight:700;margin-bottom:.2rem}
+.bakery-station-name{font-size:.88rem;font-weight:600}
+.bakery-arrow{color:var(--orange-light);font-size:1.4rem}
+@media(max-width:760px){.bakery-flow{grid-template-columns:1fr;text-align:center}.bakery-arrow{transform:rotate(90deg)}}
+
+/* ─── SECTIONS ─── */
+section{padding:3rem 2rem}
+.container{max-width:1080px;margin:0 auto}
+.section-label{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);margin-bottom:.6rem}
+.section-label .num{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800}
+.section-title{font-family:'DM Serif Display',serif;font-size:clamp(1.5rem,2.6vw,2rem);color:var(--navy);line-height:1.25;margin-bottom:.5rem}
+.section-sub{font-size:.95rem;color:var(--text-secondary);max-width:680px;line-height:1.7;margin-bottom:2rem}
+
+/* ─── CASE STUDY ─── */
+.case-study{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);padding:1.6rem;display:flex;gap:1.2rem;align-items:flex-start;margin-bottom:2rem;border-left:4px solid var(--orange)}
+.case-study-icon{width:48px;height:48px;border-radius:10px;background:var(--orange-glow);color:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.case-study-body h4{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:.3rem}
+.case-study-body p{font-size:.88rem;color:var(--text-secondary);line-height:1.65}
+.case-study-body p strong{color:var(--navy);font-weight:600}
+
+/* ─── LAB SHELL ─── */
+.lab{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-sm)}
+.lab-header{padding:1.2rem 1.6rem;background:var(--bg-light);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+.lab-header-title{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);display:flex;align-items:center;gap:.5rem}
+.lab-header-title .lab-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.lab-header-meta{font-size:.72rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.lab-body{padding:1.6rem}
+
+/* ─── RUN BUILDER ─── */
+.run-builder{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:820px){.run-builder{grid-template-columns:1fr}}
+.run-controls h5,.run-result h5{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:700;margin-bottom:.9rem}
+.slider-row{margin-bottom:1.1rem}
+.slider-row-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.slider-row-top label{font-size:.84rem;font-weight:600;color:var(--navy)}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--orange);font-weight:700;background:var(--orange-glow);padding:.15rem .55rem;border-radius:6px}
+.slider-row input[type="range"]{width:100%;-webkit-appearance:none;appearance:none;height:6px;background:var(--border);border-radius:3px;outline:none}
+.slider-row input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--orange);cursor:pointer;box-shadow:0 2px 6px rgba(232,122,46,.4)}
+.slider-row input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--orange);cursor:pointer;border:none;box-shadow:0 2px 6px rgba(232,122,46,.4)}
+.slider-row .hint{font-size:.7rem;color:var(--text-muted);margin-top:.2rem}
+.btn-train{margin-top:.4rem;padding:.7rem 1.4rem;background:var(--orange);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;width:100%;justify-content:center}
+.btn-train:hover{background:var(--orange-dark);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-train:active{transform:scale(.98)}
+
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem}
+.metric{background:var(--bg-light);border:1px solid var(--border);border-radius:10px;padding:.9rem;text-align:center}
+.metric-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);font-weight:700;margin-bottom:.25rem}
+.metric-val{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);line-height:1}
+.metric-val.good{color:var(--green)}
+.metric-val.bad{color:var(--red)}
+
+.notice{font-size:.78rem;color:var(--text-muted);text-align:center;padding:1.5rem;background:var(--bg-light);border-radius:10px;font-style:italic}
+
+/* ─── RUN JOURNAL ─── */
+.journal{margin-top:1.6rem}
+.journal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem}
+.journal-header h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.journal-table-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;overflow-x:auto}
+.journal-table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:680px}
+.journal-table th{background:var(--bg-light);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:700;padding:.7rem 1rem;text-align:left;border-bottom:1px solid var(--border)}
+.journal-table td{padding:.8rem 1rem;border-bottom:1px solid var(--border);color:var(--text-primary)}
+.journal-table tr:last-child td{border-bottom:none}
+.journal-table tr:hover{background:var(--bg-light)}
+.journal-table .run-id{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text-muted)}
+.journal-table .metric-cell{font-family:'JetBrains Mono',monospace;font-weight:600}
+.journal-table .check-cell{width:36px;text-align:center}
+.journal-table input[type="checkbox"]{width:16px;height:16px;accent-color:var(--orange);cursor:pointer}
+.journal-table .best{background:var(--green-light);font-weight:600}
+.journal-table .best td:first-child{position:relative}
+.journal-table .best td:first-child::before{content:'★';color:var(--green);position:absolute;left:.3rem}
+.journal-empty{padding:2.5rem 1rem;text-align:center;color:var(--text-muted);font-size:.85rem}
+
+/* ─── COMPARE CHART ─── */
+.compare{margin-top:1.6rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.6rem;display:none}
+.compare.show{display:block;animation:fadeUp .35s ease}
+.compare h4{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:1rem}
+.chart-wrap{background:var(--bg-light);border-radius:10px;padding:1rem;position:relative;height:280px}
+.chart-bars{display:flex;align-items:flex-end;gap:1.4rem;height:100%;padding:0 1rem 2.4rem}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;position:relative}
+.bar-stack{display:flex;align-items:flex-end;gap:.4rem;height:100%}
+.bar{width:34px;background:var(--orange);border-radius:5px 5px 0 0;position:relative;transition:height .5s cubic-bezier(.4,0,.2,1)}
+.bar.mae{background:var(--amber)}
+.bar-val{position:absolute;top:-1.4rem;left:50%;transform:translateX(-50%);font-size:.7rem;font-weight:700;color:var(--navy);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.bar-label{position:absolute;bottom:-1.8rem;left:50%;transform:translateX(-50%);font-size:.72rem;color:var(--text-secondary);font-weight:600}
+.chart-legend{display:flex;gap:1.2rem;justify-content:center;margin-top:1rem;font-size:.78rem;color:var(--text-secondary)}
+.chart-legend-item{display:flex;align-items:center;gap:.4rem}
+.chart-legend-sw{width:14px;height:14px;border-radius:3px}
+
+/* ─── MODEL REGISTRY ─── */
+.registry{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);padding:1.6rem;margin-top:1.6rem}
+.registry h4{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:.4rem}
+.registry-sub{font-size:.85rem;color:var(--text-secondary);margin-bottom:1.2rem}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-bottom:1.4rem}
+@media(max-width:760px){.stages{grid-template-columns:repeat(2,1fr)}}
+.stage{background:var(--bg-light);border:2px dashed var(--border);border-radius:10px;padding:1rem .8rem;text-align:center;min-height:130px;transition:all .25s;position:relative}
+.stage.has-model{border-style:solid}
+.stage[data-stage="none"].has-model{background:rgba(149,151,166,0.08);border-color:var(--text-muted)}
+.stage[data-stage="staging"].has-model{background:var(--blue-light);border-color:var(--blue)}
+.stage[data-stage="production"].has-model{background:var(--green-light);border-color:var(--green)}
+.stage[data-stage="archived"].has-model{background:rgba(43,45,66,0.06);border-color:var(--navy)}
+.stage-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);font-weight:700;margin-bottom:.4rem}
+.stage.has-model[data-stage="staging"] .stage-label{color:var(--blue)}
+.stage.has-model[data-stage="production"] .stage-label{color:var(--green)}
+.stage.has-model[data-stage="archived"] .stage-label{color:var(--navy)}
+.stage-content{font-size:.82rem;color:var(--text-primary)}
+.stage-model-chip{display:inline-block;padding:.3rem .7rem;border-radius:6px;background:#fff;border:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;color:var(--navy);margin-top:.3rem}
+
+.registry-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;padding:1rem;background:var(--bg-light);border-radius:10px}
+.registry-actions select{padding:.5rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:.84rem;background:#fff;color:var(--navy)}
+.btn-promote{padding:.55rem 1.1rem;background:var(--green);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-promote:hover{background:#388E3C;box-shadow:0 4px 12px rgba(76,175,80,0.3)}
+.btn-archive{padding:.55rem 1.1rem;background:var(--navy);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-archive:hover{background:#444}
+
+/* ─── UI WALKTHROUGH ─── */
+.ui-walkthrough{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-top:1.6rem}
+.ui-mock{background:#fff;padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:.78rem}
+.ui-mock-toolbar{display:flex;align-items:center;gap:.5rem;padding-bottom:.7rem;margin-bottom:.8rem;border-bottom:1px solid var(--border)}
+.ui-mock-toolbar-dot{width:10px;height:10px;border-radius:50%;background:#FF5F56}
+.ui-mock-toolbar-dot.amber{background:#FFBD2E}
+.ui-mock-toolbar-dot.green{background:#27C93F}
+.ui-mock-toolbar-url{margin-left:.6rem;font-size:.74rem;color:var(--text-muted);background:var(--bg-light);padding:.25rem .7rem;border-radius:6px}
+.ui-mock-row{display:grid;grid-template-columns:36px 1fr 1fr 1fr;gap:.7rem;padding:.5rem 0;border-bottom:1px solid var(--bg-light);align-items:center;font-size:.78rem}
+.ui-mock-row.header{font-weight:700;color:var(--navy);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--border)}
+.ui-mock-row:last-child{border-bottom:none}
+.ui-mock-row .annot{position:relative}
+.annot-tag{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);background:var(--navy-dark);color:#fff;padding:.4rem .8rem;border-radius:8px;font-size:.7rem;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;box-shadow:var(--shadow-md);display:none;z-index:10}
+.annot-tag::before{content:'';position:absolute;left:-6px;top:50%;transform:translateY(-50%);border:6px solid transparent;border-right-color:var(--navy-dark)}
+@media(max-width:760px){.annot-tag{display:none!important}}
+
+.ui-tips{padding:1.4rem;background:var(--bg-light)}
+.ui-tip{display:flex;gap:.7rem;font-size:.85rem;color:var(--text-primary);line-height:1.65;margin-bottom:.7rem}
+.ui-tip:last-child{margin-bottom:0}
+.ui-tip-num{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* ─── QUIZ ─── */
+.quiz{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.8rem}
+.quiz-q{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--navy);margin-bottom:1rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1rem}
+.quiz-opt{padding:.8rem 1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:10px;font-size:.88rem;color:var(--text-primary);cursor:pointer;transition:all .2s;text-align:left;font-family:inherit}
+.quiz-opt:hover{border-color:var(--orange);background:var(--orange-glow);color:var(--orange)}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:#1B5E20;font-weight:600}
+.quiz-opt.wrong{border-color:var(--red);background:var(--red-light);color:#B71C1C;font-weight:600}
+.quiz-opt:disabled{cursor:default;opacity:.85}
+.quiz-fb{font-size:.85rem;line-height:1.65;padding:.9rem 1.1rem;border-radius:8px;display:none}
+.quiz-fb.show{display:block;animation:fadeUp .3s ease}
+.quiz-fb.correct{background:var(--green-light);color:#1B5E20;border-left:3px solid var(--green)}
+.quiz-fb.wrong{background:var(--red-light);color:#B71C1C;border-left:3px solid var(--red)}
+.quiz-nav{margin-top:1rem;display:flex;justify-content:space-between;align-items:center}
+.quiz-progress{font-size:.78rem;color:var(--text-muted);font-weight:600}
+.btn-primary{padding:.6rem 1.3rem;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary:hover{background:var(--orange-dark);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-primary:disabled{background:var(--border);cursor:not-allowed}
+
+/* ─── RECAP ─── */
+.recap{background:linear-gradient(135deg,var(--navy-dark),var(--navy));color:#fff;border-radius:var(--radius);padding:2.2rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.recap::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.recap-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--orange-light);font-weight:700;margin-bottom:.5rem;position:relative}
+.recap h3{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:1rem;position:relative}
+.recap ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;position:relative}
+@media(max-width:680px){.recap ul{grid-template-columns:1fr}}
+.recap li{display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem;color:rgba(255,255,255,0.85);line-height:1.6}
+.recap li::before{content:'✓';color:var(--orange-light);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* ─── FOOTER ─── */
+footer{background:var(--bg-card);border-top:1px solid var(--border);padding:1.8rem 2rem;text-align:center;font-size:.78rem;color:var(--text-muted);margin-top:2rem}
+footer em{color:var(--orange);font-style:normal;font-weight:600}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.fade-in{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head-left">
+    <div class="page-head-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="page-head-title">MLflow, Demystified</div>
+      <div class="page-head-tag">Lesson 02 · MokshPath</div>
+    </div>
+  </div>
+  <img src="hero.svg" alt="MokshPath" class="page-head-logo">
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span>Track experiments, win arguments</div>
+    <h1>Stop losing track of which model was actually <em>the good one</em>.</h1>
+    <p class="hero-sub">Every team that builds models eventually asks: "Wait — which version did we train last Tuesday? What were the hyperparameters? Was that the one with 0.87 accuracy or 0.79?" MLflow is the journal that remembers everything for you, so you can compare runs, register the winner, and ship with confidence.</p>
+  </div>
+</section>
+
+<section class="analogy">
+  <div class="analogy-inner">
+    <div class="analogy-content">
+      <div class="analogy-label">The Bakery Analogy</div>
+      <h2>MLflow is the <em>recipe journal</em> of your machine learning kitchen.</h2>
+      <p>Picture a bakery testing 30 sourdough recipes — different flours, hydration ratios, oven temperatures. Each batch (run) is logged: <em>"Recipe #17: 75% hydration, 220°C, baked 28 min → crust crispness 9/10, crumb 7/10."</em> Months later, the head baker wants to find the perfect loaf. Without the journal? Painful guesswork. With it? A few minutes of comparison. MLflow does this for machine learning.</p>
+      <div class="bakery-flow">
+        <div class="bakery-station">
+          <div class="bakery-station-icon">🌾</div>
+          <div class="bakery-station-label">Parameters</div>
+          <div class="bakery-station-name">Flour, water %, temp</div>
+        </div>
+        <div class="bakery-arrow">→</div>
+        <div class="bakery-station">
+          <div class="bakery-station-icon">🍞</div>
+          <div class="bakery-station-label">Run</div>
+          <div class="bakery-station-name">Bake the batch</div>
+        </div>
+        <div class="bakery-arrow">→</div>
+        <div class="bakery-station">
+          <div class="bakery-station-icon">📓</div>
+          <div class="bakery-station-label">Metrics</div>
+          <div class="bakery-station-name">Crispness, crumb</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="case-study">
+      <div class="case-study-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="case-study-body">
+        <h4>Case Study: Loafr, a bakery-analytics startup</h4>
+        <p><strong>Loafr predicts daily bread demand</strong> so bakeries don't over-bake (waste) or under-bake (angry customers). The data team is experimenting with several recipes — they tweak learning rate, max tree depth, and training epochs. Every run gets logged to MLflow. By Friday, the team needs to pick one model to ship. Below — be the data scientist. Run a few experiments and pick the winner.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 1: LOG PARAMS & METRICS ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">1</span>Logging parameters &amp; metrics</div>
+    <h2 class="section-title">Run an experiment, log <em style="color:var(--orange);font-style:normal">everything</em></h2>
+    <p class="section-sub">A <strong>parameter</strong> is something you set before training (learning rate, tree depth). A <strong>metric</strong> is what training produces (accuracy, error). MLflow asks you to log both — so future-you can answer "what did I do, and was it any good?" Pick hyperparameters below, click <em>Train Run</em>, and watch the run land in the journal.</p>
+
+    <div class="lab">
+      <div class="lab-header">
+        <div class="lab-header-title"><span class="lab-dot"></span>Experiment: bread_demand_forecast</div>
+        <div class="lab-header-meta">Loafr · v2 dataset</div>
+      </div>
+      <div class="lab-body">
+        <div class="run-builder">
+          <div class="run-controls">
+            <h5>Hyperparameters (params)</h5>
+
+            <div class="slider-row">
+              <div class="slider-row-top">
+                <label>learning_rate</label>
+                <span class="slider-val" id="lr_v">0.10</span>
+              </div>
+              <input type="range" id="lr" min="0.01" max="0.30" step="0.01" value="0.10">
+              <div class="hint">How fast the model adjusts after each batch. Too high → overshoots. Too low → never learns.</div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-row-top">
+                <label>max_depth</label>
+                <span class="slider-val" id="md_v">6</span>
+              </div>
+              <input type="range" id="md" min="2" max="12" step="1" value="6">
+              <div class="hint">Maximum tree depth. Higher = more complex = risk of overfitting.</div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-row-top">
+                <label>n_estimators</label>
+                <span class="slider-val" id="ne_v">100</span>
+              </div>
+              <input type="range" id="ne" min="20" max="500" step="20" value="100">
+              <div class="hint">How many trees in the forest. More = slower training, usually better accuracy (with diminishing returns).</div>
+            </div>
+
+            <button class="btn-train" onclick="trainRun()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 3l14 9-14 9V3z" fill="currentColor"/></svg>
+              Train Run &amp; Log to MLflow
+            </button>
+          </div>
+
+          <div class="run-result">
+            <h5>Last run's metrics</h5>
+            <div class="metric-grid">
+              <div class="metric">
+                <div class="metric-label">RMSE (loaves)</div>
+                <div class="metric-val" id="m_rmse">—</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">MAE (loaves)</div>
+                <div class="metric-val" id="m_mae">—</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">R² score</div>
+                <div class="metric-val" id="m_r2">—</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Train time</div>
+                <div class="metric-val" id="m_time">—</div>
+              </div>
+            </div>
+            <div class="notice" id="run_notice">No runs yet — train one to see metrics here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ RUN JOURNAL ═══ -->
+    <div class="journal">
+      <div class="journal-header">
+        <h4>📓 The MLflow run journal — every experiment, automatically stored</h4>
+        <button class="btn-primary" id="compareBtn" onclick="toggleCompare()" disabled>
+          Compare selected →
+        </button>
+      </div>
+      <div class="journal-table-wrap">
+        <table class="journal-table">
+          <thead>
+            <tr>
+              <th class="check-cell">✓</th>
+              <th>Run ID</th>
+              <th>learning_rate</th>
+              <th>max_depth</th>
+              <th>n_estimators</th>
+              <th>RMSE</th>
+              <th>R²</th>
+            </tr>
+          </thead>
+          <tbody id="journalBody">
+            <tr><td colspan="7" class="journal-empty">No runs yet. Train at least one run above to see it appear here.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ COMPARE ═══ -->
+    <div class="compare" id="compareView">
+      <h4>Side-by-side comparison</h4>
+      <div class="chart-wrap">
+        <div class="chart-bars" id="chartBars"></div>
+      </div>
+      <div class="chart-legend">
+        <div class="chart-legend-item"><span class="chart-legend-sw" style="background:var(--orange)"></span>RMSE — lower is better</div>
+        <div class="chart-legend-item"><span class="chart-legend-sw" style="background:var(--amber)"></span>MAE — lower is better</div>
+      </div>
+      <p style="margin-top:1rem;font-size:.85rem;color:var(--text-secondary);line-height:1.65">💡 <strong style="color:var(--navy)">Tip:</strong> In the real MLflow UI you can plot any metric against any param, filter by tags, and even download the chart. The Compare view is one of the most-used features in the tool.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 2: MODEL REGISTRY ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">2</span>The model registry</div>
+    <h2 class="section-title">Promote your winning model to <em style="color:var(--orange);font-style:normal">production</em></h2>
+    <p class="section-sub">Tracking runs is half the job. The other half is signalling which model is the chosen one — the one that should actually serve real users. MLflow's <strong>Model Registry</strong> is a labelled shelf with four stages. A model moves from <em>None</em> → <em>Staging</em> → <em>Production</em> as it earns trust. Old champions get <em>Archived</em>.</p>
+
+    <div class="registry">
+      <h4>bread_demand_forecast — version history</h4>
+      <p class="registry-sub">Drag your eyes through the lifecycle. Pick a model version and promote it.</p>
+
+      <div class="stages">
+        <div class="stage" data-stage="none" id="s_none">
+          <div class="stage-label">None</div>
+          <div class="stage-content">Just-registered models live here until someone approves them.</div>
+          <div id="m_none"></div>
+        </div>
+        <div class="stage" data-stage="staging" id="s_staging">
+          <div class="stage-label">Staging</div>
+          <div class="stage-content">Under review — being smoke-tested before going live.</div>
+          <div id="m_staging"></div>
+        </div>
+        <div class="stage has-model" data-stage="production" id="s_production">
+          <div class="stage-label">Production</div>
+          <div class="stage-content">Currently serving real predictions to real users.</div>
+          <div id="m_production"><div class="stage-model-chip">v1 · Champion</div></div>
+        </div>
+        <div class="stage" data-stage="archived" id="s_archived">
+          <div class="stage-label">Archived</div>
+          <div class="stage-content">Retired models — kept for audit, not actively used.</div>
+          <div id="m_archived"></div>
+        </div>
+      </div>
+
+      <div class="registry-actions">
+        <span style="font-size:.85rem;color:var(--navy);font-weight:600">Take action:</span>
+        <select id="regModel">
+          <option value="v2">Version 2 (latest run)</option>
+          <option value="v3">Version 3 (yesterday's run)</option>
+          <option value="v1">Version 1 (current champion)</option>
+        </select>
+        <select id="regStage">
+          <option value="staging">→ Move to Staging</option>
+          <option value="production">→ Move to Production</option>
+          <option value="archived">→ Archive</option>
+        </select>
+        <button class="btn-promote" onclick="moveStage()">Apply</button>
+      </div>
+
+      <p style="margin-top:1rem;font-size:.85rem;color:var(--text-secondary);line-height:1.65">💡 <strong style="color:var(--navy)">Why this matters:</strong> A version in <em>Production</em> is what your FastAPI service loads. By moving the label, you can swap which model is live <em>without changing any code</em> — your deployment just asks the registry for "the model marked Production" and gets the right one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 3: UI WALKTHROUGH ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">3</span>Reading the MLflow UI</div>
+    <h2 class="section-title">What you'll actually <em style="color:var(--orange);font-style:normal">see</em> when you open MLflow</h2>
+    <p class="section-sub">The real MLflow web UI runs on <span class="mono">http://localhost:5000</span>. Here's a simplified mock of what you'd see — three tips on how to read it fast.</p>
+
+    <div class="ui-walkthrough">
+      <div class="ui-mock">
+        <div class="ui-mock-toolbar">
+          <span class="ui-mock-toolbar-dot"></span>
+          <span class="ui-mock-toolbar-dot amber"></span>
+          <span class="ui-mock-toolbar-dot green"></span>
+          <span class="ui-mock-toolbar-url">localhost:5000/#/experiments/2</span>
+        </div>
+        <div class="ui-mock-row header">
+          <span>★</span><span>Run name</span><span>learning_rate</span><span>RMSE ↓</span>
+        </div>
+        <div class="ui-mock-row">
+          <span>✓</span><span style="color:var(--green);font-weight:700">cheerful-otter-981</span><span>0.08</span><span style="color:var(--green);font-weight:700">23.4</span>
+        </div>
+        <div class="ui-mock-row">
+          <span>✓</span><span>graceful-yak-104</span><span>0.10</span><span>26.1</span>
+        </div>
+        <div class="ui-mock-row">
+          <span></span><span>silver-fox-733</span><span>0.15</span><span>31.8</span>
+        </div>
+        <div class="ui-mock-row">
+          <span></span><span>amber-otter-217</span><span>0.05</span><span>34.5</span>
+        </div>
+      </div>
+      <div class="ui-tips">
+        <div class="ui-tip"><span class="ui-tip-num">1</span><span><strong>Sort by your metric.</strong> Click the metric column header to sort ascending or descending. For error metrics like RMSE, lowest = best.</span></div>
+        <div class="ui-tip"><span class="ui-tip-num">2</span><span><strong>Tick boxes to compare.</strong> Select two or more runs and hit <em>Compare</em> — MLflow plots params vs metrics so you can see what changed.</span></div>
+        <div class="ui-tip"><span class="ui-tip-num">3</span><span><strong>Click a run name</strong> to open its full page — every param, every metric, system info, and the actual model artifact, ready to download.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QUIZ ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">4</span>Check your understanding</div>
+    <h2 class="section-title">Quick knowledge check</h2>
+    <p class="section-sub">Three questions to lock the concepts in.</p>
+
+    <div class="quiz">
+      <div id="quizArea"></div>
+      <div class="quiz-nav">
+        <span class="quiz-progress" id="quizProgress">Question 1 of 3</span>
+        <button class="btn-primary" id="quizNext" onclick="nextQuiz()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RECAP ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="recap">
+      <div class="recap-label">What you just learned</div>
+      <h3>You can now run experiments without losing track</h3>
+      <ul>
+        <li>A <strong>run</strong> = one experiment, with logged <strong>parameters</strong> (inputs) and <strong>metrics</strong> (outputs).</li>
+        <li>MLflow auto-saves every run to a queryable journal — searchable, sortable, comparable.</li>
+        <li>The <strong>Compare</strong> view shows runs side by side — fastest way to find the winner.</li>
+        <li>The <strong>Model Registry</strong> labels versions: None → Staging → Production → Archived.</li>
+        <li>Your serving code asks the registry for "the Production model" — no code change to swap models.</li>
+        <li>The UI lives at <span class="mono" style="color:var(--orange-light)">localhost:5000</span> by default.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Lesson 02 of the AI Engineering series · <em>MokshPath</em> · Built for learners from every background.
+</footer>
+
+<script>
+/* ─── SLIDER UPDATE DISPLAY ─── */
+const lrSl = document.getElementById('lr'), mdSl = document.getElementById('md'), neSl = document.getElementById('ne');
+lrSl.oninput = () => document.getElementById('lr_v').textContent = parseFloat(lrSl.value).toFixed(2);
+mdSl.oninput = () => document.getElementById('md_v').textContent = mdSl.value;
+neSl.oninput = () => document.getElementById('ne_v').textContent = neSl.value;
+
+/* ─── TRAIN RUN (simulated) ─── */
+let runs = [];
+let runCounter = 0;
+const adjectives = ['cheerful','graceful','silver','amber','curious','mighty','gentle','swift','bold','jolly','warm','spirited'];
+const animals = ['otter','yak','fox','heron','badger','sparrow','tiger','panda','wolf','seal','crane','lynx'];
+
+function trainRun(){
+  const lr = parseFloat(lrSl.value);
+  const md = parseInt(mdSl.value);
+  const ne = parseInt(neSl.value);
+
+  // Simulated metric: lower lr_penalty + reasonable depth + more trees = lower error
+  // Add small noise
+  const lrPenalty = Math.abs(lr - 0.07) * 80;  // sweet spot around 0.07
+  const depthPenalty = Math.abs(md - 6) * 1.6; // sweet spot around 6
+  const estBonus = Math.log(ne) * 1.4;
+  let rmse = 38 - estBonus + lrPenalty + depthPenalty + (Math.random()*1.4 - .7);
+  rmse = Math.max(18, Math.min(50, rmse));
+  const mae = rmse * (0.72 + Math.random()*0.06);
+  const r2 = Math.max(0.35, Math.min(0.95, 1 - rmse/55 - Math.random()*0.04));
+  const time = Math.round(ne * 0.04 + md * 0.6 + Math.random()*1.5);
+
+  runCounter++;
+  const runId = `${adjectives[Math.floor(Math.random()*adjectives.length)]}-${animals[Math.floor(Math.random()*animals.length)]}-${Math.floor(Math.random()*900+100)}`;
+  const run = { id: runId, num: runCounter, lr, md, ne, rmse, mae, r2, time };
+  runs.push(run);
+
+  document.getElementById('m_rmse').textContent = rmse.toFixed(1);
+  document.getElementById('m_mae').textContent = mae.toFixed(1);
+  document.getElementById('m_r2').textContent = r2.toFixed(3);
+  document.getElementById('m_time').textContent = time + 's';
+  document.getElementById('m_rmse').className = 'metric-val ' + (rmse < 25 ? 'good' : (rmse > 35 ? 'bad' : ''));
+  document.getElementById('m_r2').className = 'metric-val ' + (r2 > 0.78 ? 'good' : (r2 < 0.55 ? 'bad' : ''));
+  document.getElementById('run_notice').innerHTML = `Run <strong style="color:var(--orange);font-family:'JetBrains Mono',monospace">${runId}</strong> logged to MLflow ✓`;
+
+  renderJournal();
+}
+
+function renderJournal(){
+  const body = document.getElementById('journalBody');
+  if (!runs.length){
+    body.innerHTML = '<tr><td colspan="7" class="journal-empty">No runs yet. Train at least one run above to see it appear here.</td></tr>';
+    return;
+  }
+  const bestRmse = Math.min(...runs.map(r => r.rmse));
+  body.innerHTML = runs.map(r => `
+    <tr class="${r.rmse === bestRmse ? 'best' : ''}">
+      <td class="check-cell"><input type="checkbox" data-run="${r.num}" onchange="updateCompareBtn()"></td>
+      <td><span class="run-id">${r.id}</span></td>
+      <td class="metric-cell">${r.lr.toFixed(2)}</td>
+      <td class="metric-cell">${r.md}</td>
+      <td class="metric-cell">${r.ne}</td>
+      <td class="metric-cell">${r.rmse.toFixed(1)}</td>
+      <td class="metric-cell">${r.r2.toFixed(3)}</td>
+    </tr>
+  `).join('');
+}
+
+function updateCompareBtn(){
+  const checked = document.querySelectorAll('#journalBody input[type=checkbox]:checked').length;
+  document.getElementById('compareBtn').disabled = checked < 2;
+}
+
+function toggleCompare(){
+  const checked = [...document.querySelectorAll('#journalBody input[type=checkbox]:checked')].map(c => parseInt(c.dataset.run));
+  const picked = runs.filter(r => checked.includes(r.num));
+  if (picked.length < 2) return;
+  const view = document.getElementById('compareView');
+  view.classList.add('show');
+  const maxV = Math.max(...picked.map(r => Math.max(r.rmse, r.mae)));
+  const bars = picked.map(r => {
+    const rmseH = (r.rmse/maxV)*100;
+    const maeH = (r.mae/maxV)*100;
+    return `<div class="bar-group">
+      <div class="bar-stack">
+        <div class="bar" style="height:${rmseH}%"><span class="bar-val">${r.rmse.toFixed(1)}</span></div>
+        <div class="bar mae" style="height:${maeH}%"><span class="bar-val">${r.mae.toFixed(1)}</span></div>
+      </div>
+      <span class="bar-label">${r.id.split('-').slice(0,2).join('-')}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('chartBars').innerHTML = bars;
+  view.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+/* ─── MODEL REGISTRY ─── */
+function moveStage(){
+  const model = document.getElementById('regModel').value;
+  const target = document.getElementById('regStage').value;
+  // Clear model from all stages
+  ['none','staging','production','archived'].forEach(s => {
+    const stage = document.getElementById('s_'+s);
+    const content = document.getElementById('m_'+s);
+    if (content){
+      const chips = content.querySelectorAll('.stage-model-chip');
+      chips.forEach(c => {
+        if (c.dataset.ver === model) c.remove();
+      });
+      if (!content.children.length) stage.classList.remove('has-model');
+    }
+  });
+  // Place chip in target
+  const targetContent = document.getElementById('m_'+target);
+  const chip = document.createElement('div');
+  chip.className = 'stage-model-chip';
+  chip.dataset.ver = model;
+  chip.textContent = model + (target === 'production' ? ' · Champion' : (target === 'staging' ? ' · Under Review' : ''));
+  targetContent.appendChild(chip);
+  document.getElementById('s_'+target).classList.add('has-model');
+}
+
+// Seed one model in production (already done in HTML)
+// Mark the chip with its version
+document.querySelector('#m_production .stage-model-chip').dataset.ver = 'v1';
+
+/* ─── QUIZ ─── */
+const quizQs = [
+  {
+    q: 'The team trains 20 models in a week. Without MLflow, they end up arguing about which one was actually the best. What does MLflow change?',
+    opts: [
+      'It trains the models faster.',
+      'It automatically logs every run with its parameters and metrics, so the comparison is a 30-second look at a table — not a guessing game.',
+      'It replaces the data scientists with an AI agent.'
+    ],
+    correct: 1,
+    fb: 'Right. MLflow doesn\'t train models for you — it makes sure no run is ever lost or unattributed. The journal is the source of truth.'
+  },
+  {
+    q: 'Loafr\'s production model is v1. The team trains v3 and it\'s noticeably better. They want to ship v3 — but tomorrow, with rollback ready. What\'s the cleanest path with MLflow?',
+    opts: [
+      'Move v3 to Staging today, run smoke tests, and tomorrow promote v3 to Production. v1 moves to Archived automatically (or manually).',
+      'Delete v1 from the codebase and redeploy with v3 baked in.',
+      'Train v4 quickly and hope it\'s also good enough.'
+    ],
+    correct: 0,
+    fb: 'Exactly. The serving code always loads "the Production model" by label — promoting v3 swaps it instantly. If something breaks, you can demote v3 and put v1 back without redeploying anything.'
+  },
+  {
+    q: 'What\'s the difference between a "parameter" and a "metric" in MLflow?',
+    opts: [
+      'They\'re the same — MLflow accepts both names interchangeably.',
+      'A parameter is what you set <em>before</em> training (e.g. learning_rate). A metric is what training <em>produces</em> (e.g. RMSE).',
+      'A parameter is a number; a metric is a string.'
+    ],
+    correct: 1,
+    fb: 'Yes. Params are your inputs (the knobs you turned). Metrics are your outputs (how well it went). MLflow stores them separately so you can plot one against the other.'
+  }
+];
+let qi = 0;
+function renderQuiz(){
+  const q = quizQs[qi];
+  const area = document.getElementById('quizArea');
+  const opts = q.opts.map((o,i)=>`<button class="quiz-opt" onclick="pickQ(${i})">${o}</button>`).join('');
+  area.innerHTML = `<div class="quiz-q">${q.q}</div><div class="quiz-opts">${opts}</div><div class="quiz-fb" id="quizFb"></div>`;
+  document.getElementById('quizProgress').textContent = `Question ${qi+1} of ${quizQs.length}`;
+  document.getElementById('quizNext').disabled = true;
+  if (qi === quizQs.length-1) document.getElementById('quizNext').textContent = 'Restart ↺';
+  else document.getElementById('quizNext').textContent = 'Next →';
+}
+function pickQ(i){
+  const q = quizQs[qi];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,j) => {
+    o.disabled = true;
+    if (j === q.correct) o.classList.add('correct');
+    else if (j === i) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('quizFb');
+  fb.classList.add('show', i===q.correct?'correct':'wrong');
+  fb.innerHTML = i===q.correct ? `✓ ${q.fb}` : `Not quite — ${q.fb}`;
+  document.getElementById('quizNext').disabled = false;
+}
+function nextQuiz(){
+  qi = (qi+1) % quizQs.length;
+  renderQuiz();
+}
+renderQuiz();
+
+/* ─── FADE-IN OBSERVER ─── */
+const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), {threshold:.1});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

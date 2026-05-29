@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Polish, READMEs &amp; Interview Prep — Learn by Doing</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;
+  --red:#E53935;--red-light:#FFEBEE;--blue:#4285F4;--blue-light:#E8F0FE;
+  --amber:#E8A040;--amber-light:#FFF4E5;--purple:#7E57C2;--purple-light:#EDE7F6;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.6}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ─── HEADER ─── */
+.page-head{background:var(--bg-card);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm)}
+.page-head-left{display:flex;align-items:center;gap:.8rem}
+.page-head-icon{width:40px;height:40px;border-radius:10px;background:var(--orange-glow);display:flex;align-items:center;justify-content:center;color:var(--orange)}
+.page-head-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);line-height:1.15}
+.page-head-tag{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.page-head-logo{height:48px;width:auto;opacity:.9}
+
+/* ─── HERO ─── */
+.hero{padding:4rem 2rem 2.5rem;position:relative}
+.hero-inner{max-width:1080px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.2rem;animation:fadeUp .7s ease}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);line-height:1.15;color:var(--navy);margin-bottom:.8rem;max-width:780px;animation:fadeUp .7s ease .1s both}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.04rem;color:var(--text-secondary);line-height:1.7;max-width:680px;animation:fadeUp .7s ease .2s both}
+
+/* ─── ANALOGY CARD ─── */
+.analogy{padding:1rem 2rem 3rem}
+.analogy-inner{max-width:1080px;margin:0 auto;background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2.5rem;color:#fff;position:relative;overflow:hidden}
+.analogy-inner::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.analogy-inner::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:rgba(76,175,80,0.07)}
+.analogy-content{position:relative;z-index:1}
+.analogy-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange-light);margin-bottom:.6rem}
+.analogy h2{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:1rem;line-height:1.25}
+.analogy h2 em{font-style:normal;color:var(--orange-light)}
+.analogy p{color:rgba(255,255,255,0.78);font-size:.95rem;line-height:1.7;max-width:780px;margin-bottom:1.2rem}
+.analogy p:last-of-type{margin-bottom:0}
+
+/* ─── SECTIONS ─── */
+section{padding:3rem 2rem}
+.container{max-width:1080px;margin:0 auto}
+.section-label{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);margin-bottom:.6rem}
+.section-label .num{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800}
+.section-title{font-family:'DM Serif Display',serif;font-size:clamp(1.5rem,2.6vw,2rem);color:var(--navy);line-height:1.25;margin-bottom:.5rem}
+.section-sub{font-size:.95rem;color:var(--text-secondary);max-width:680px;line-height:1.7;margin-bottom:2rem}
+
+/* ─── CASE STUDY ─── */
+.case-study{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);padding:1.6rem;display:flex;gap:1.2rem;align-items:flex-start;margin-bottom:2rem;border-left:4px solid var(--orange)}
+.case-study-icon{width:48px;height:48px;border-radius:10px;background:var(--orange-glow);color:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.case-study-body h4{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:.3rem}
+.case-study-body p{font-size:.88rem;color:var(--text-secondary);line-height:1.65}
+.case-study-body p strong{color:var(--navy);font-weight:600}
+
+/* ─── LAB SHELL ─── */
+.lab{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-sm)}
+.lab-header{padding:1.2rem 1.6rem;background:var(--bg-light);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+.lab-header-title{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);display:flex;align-items:center;gap:.5rem}
+.lab-header-title .lab-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.lab-header-meta{font-size:.72rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+
+/* ─── PORTFOLIO CHECKLIST ─── */
+.checklist-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.6rem}
+.checklist-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:.7rem}
+.checklist-progress{display:flex;align-items:center;gap:.7rem;flex:1;max-width:260px}
+.checklist-bar{flex:1;height:8px;background:var(--bg-light);border-radius:4px;overflow:hidden}
+.checklist-bar-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--green));border-radius:4px;width:0%;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.checklist-pct{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--orange);min-width:50px}
+.checklist-list{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:760px){.checklist-list{grid-template-columns:1fr}}
+.check-item{display:flex;gap:.7rem;align-items:flex-start;padding:.9rem 1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;user-select:none}
+.check-item:hover{border-color:var(--orange);background:var(--orange-glow)}
+.check-item.done{background:var(--green-light);border-color:var(--green)}
+.check-box{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.check-item:hover .check-box{border-color:var(--orange)}
+.check-item.done .check-box{background:var(--green);border-color:var(--green)}
+.check-item.done .check-box::after{content:'';width:6px;height:10px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(45deg);margin-top:-3px}
+.check-body{flex:1}
+.check-title{font-size:.88rem;font-weight:600;color:var(--navy);margin-bottom:.15rem}
+.check-item.done .check-title{text-decoration:line-through;text-decoration-color:rgba(76,175,80,0.4);text-decoration-thickness:2px}
+.check-desc{font-size:.76rem;color:var(--text-secondary);line-height:1.55}
+
+/* ─── README BUILDER ─── */
+.readme-builder{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.6rem}
+@media(max-width:880px){.readme-builder{grid-template-columns:1fr}}
+.readme-side{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.readme-side-header{padding:.9rem 1.2rem;background:var(--bg-light);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.readme-side-header-title{font-size:.8rem;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:.4rem}
+.readme-side-header-title svg{width:14px;height:14px;color:var(--text-muted)}
+.readme-tabs{display:flex;flex-wrap:wrap;gap:.3rem;padding:.8rem 1rem;border-bottom:1px solid var(--border);background:#fff}
+.readme-tab{padding:.35rem .8rem;background:var(--bg-light);border:1.5px solid transparent;border-radius:50px;font-family:inherit;font-size:.74rem;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all .15s}
+.readme-tab:hover{color:var(--orange)}
+.readme-tab.active{background:var(--orange);color:#fff}
+.readme-form{padding:1.1rem 1.2rem;flex:1;overflow-y:auto;max-height:520px}
+.readme-form label{display:block;font-size:.74rem;font-weight:700;color:var(--navy);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.04em}
+.readme-form input,.readme-form textarea{width:100%;padding:.6rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:.85rem;background:var(--bg-light);color:var(--navy);transition:all .15s;margin-bottom:.9rem;resize:vertical}
+.readme-form input:focus,.readme-form textarea:focus{outline:none;border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(232,122,46,0.08)}
+.readme-form textarea{min-height:90px;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.6}
+.readme-form .hint{font-size:.72rem;color:var(--text-muted);margin-top:-.7rem;margin-bottom:.9rem;font-style:italic}
+.readme-preview{padding:1.4rem 1.6rem;flex:1;overflow-y:auto;max-height:580px;font-size:.88rem;line-height:1.7;color:var(--text-primary);background:#fff}
+.readme-preview h1{font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--navy);margin-bottom:.4rem;border-bottom:2px solid var(--border);padding-bottom:.5rem}
+.readme-preview h2{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--navy);margin-top:1.4rem;margin-bottom:.5rem;border-bottom:1px solid var(--border);padding-bottom:.3rem}
+.readme-preview h3{font-size:1rem;color:var(--navy);margin-top:1rem;margin-bottom:.4rem;font-weight:700}
+.readme-preview p{margin-bottom:.7rem}
+.readme-preview ul,.readme-preview ol{margin:.5rem 0 1rem 1.3rem}
+.readme-preview li{margin-bottom:.25rem}
+.readme-preview code{font-family:'JetBrains Mono',monospace;font-size:.82rem;background:var(--bg-light);padding:.1rem .35rem;border-radius:4px;color:var(--orange-dark)}
+.readme-preview pre{background:#1E1E2E;color:#CDD6F4;padding:.9rem 1.1rem;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;overflow-x:auto;margin:.6rem 0 1rem;line-height:1.55}
+.readme-preview pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.readme-preview .badge{display:inline-block;padding:.15rem .6rem;border-radius:5px;font-size:.7rem;font-weight:600;margin-right:.3rem;margin-bottom:.3rem}
+.readme-preview .badge.tech{background:var(--blue-light);color:var(--blue)}
+.readme-preview .badge.result{background:var(--green-light);color:#1B5E20}
+.readme-preview blockquote{border-left:3px solid var(--orange);padding:.5rem .9rem;background:var(--orange-glow);margin:.7rem 0;color:var(--text-primary);border-radius:0 6px 6px 0}
+.readme-preview .demo-placeholder{background:var(--bg-light);border:2px dashed var(--border);border-radius:10px;padding:2rem 1rem;text-align:center;color:var(--text-muted);font-size:.85rem;margin:.7rem 0}
+
+/* ─── BEFORE-AFTER ─── */
+.ba-wrap{margin-top:1.6rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.ba-toggle{padding:1rem 1.4rem;background:var(--bg-light);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem}
+.ba-toggle-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.ba-btn-row{display:flex;background:var(--bg-card);border-radius:8px;padding:3px;border:1.5px solid var(--border)}
+.ba-btn{padding:.4rem 1rem;background:transparent;border:none;border-radius:6px;font-family:inherit;font-size:.78rem;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.ba-btn.active{background:var(--orange);color:#fff;box-shadow:0 2px 6px rgba(232,122,46,.25)}
+.ba-content{padding:1.5rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;white-space:pre-wrap;color:var(--text-primary);background:#fff;min-height:300px}
+.ba-content.bad{color:var(--text-secondary)}
+
+/* ─── INTERVIEW SIMULATOR ─── */
+.iv-sim{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-top:1.6rem}
+.iv-cats{display:flex;flex-wrap:wrap;gap:.4rem;padding:1rem 1.4rem;background:var(--bg-light);border-bottom:1px solid var(--border)}
+.iv-cat{padding:.35rem .8rem;border-radius:50px;border:1.5px solid var(--border);background:#fff;font-family:inherit;font-size:.74rem;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all .15s}
+.iv-cat:hover{border-color:var(--orange);color:var(--orange)}
+.iv-cat.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.iv-card{padding:1.7rem 1.8rem}
+.iv-card-q{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--navy);line-height:1.4;margin-bottom:1rem}
+.iv-card-q::before{content:'"';color:var(--orange);font-size:2rem;line-height:0;display:inline-block;margin-right:.4rem;vertical-align:-0.15em}
+.iv-card-q::after{content:'"';color:var(--orange);font-size:2rem;line-height:0;display:inline-block;margin-left:.3rem;vertical-align:-0.15em}
+.iv-card-meta{display:flex;align-items:center;gap:.7rem;margin-bottom:1.4rem;font-size:.74rem;color:var(--text-muted);font-weight:600}
+.iv-card-meta-chip{padding:.2rem .55rem;border-radius:5px;background:var(--orange-glow);color:var(--orange);font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.iv-card-meta-chip.behavioral{background:var(--purple-light);color:var(--purple)}
+.iv-card-meta-chip.system{background:var(--blue-light);color:var(--blue)}
+.iv-card-meta-chip.conceptual{background:var(--orange-glow);color:var(--orange)}
+.iv-card-meta-chip.scenario{background:var(--amber-light);color:#B65C0E}
+.iv-toggle-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.iv-reveal{padding:.55rem 1.2rem;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.iv-reveal:hover{background:var(--orange-dark);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.iv-skip{padding:.55rem 1.2rem;background:transparent;color:var(--text-secondary);border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s}
+.iv-skip:hover{border-color:var(--navy);color:var(--navy)}
+.iv-answer{margin-top:1.3rem;background:var(--bg-light);border-radius:10px;padding:1.3rem 1.4rem;display:none;border-left:4px solid var(--green)}
+.iv-answer.show{display:block;animation:fadeUp .3s ease}
+.iv-answer h5{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.7rem}
+.iv-star{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;margin-bottom:1rem;font-size:.85rem}
+.iv-star-label{font-weight:700;color:var(--orange);text-transform:uppercase;font-size:.72rem;letter-spacing:.05em;align-self:start;padding-top:1px}
+.iv-star-body{color:var(--text-primary);line-height:1.65}
+.iv-tips{margin-top:.7rem;padding-top:.9rem;border-top:1px dashed var(--border);font-size:.82rem;color:var(--text-secondary);line-height:1.65}
+.iv-tips strong{color:var(--navy);font-weight:700}
+.iv-progress{padding:1rem 1.8rem;background:var(--bg-light);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--text-muted)}
+
+/* ─── QUIZ ─── */
+.quiz{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.8rem}
+.quiz-q{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--navy);margin-bottom:1rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1rem}
+.quiz-opt{padding:.8rem 1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:10px;font-size:.88rem;color:var(--text-primary);cursor:pointer;transition:all .2s;text-align:left;font-family:inherit}
+.quiz-opt:hover{border-color:var(--orange);background:var(--orange-glow);color:var(--orange)}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:#1B5E20;font-weight:600}
+.quiz-opt.wrong{border-color:var(--red);background:var(--red-light);color:#B71C1C;font-weight:600}
+.quiz-opt:disabled{cursor:default;opacity:.85}
+.quiz-fb{font-size:.85rem;line-height:1.65;padding:.9rem 1.1rem;border-radius:8px;display:none}
+.quiz-fb.show{display:block;animation:fadeUp .3s ease}
+.quiz-fb.correct{background:var(--green-light);color:#1B5E20;border-left:3px solid var(--green)}
+.quiz-fb.wrong{background:var(--red-light);color:#B71C1C;border-left:3px solid var(--red)}
+.quiz-nav{margin-top:1rem;display:flex;justify-content:space-between;align-items:center}
+.quiz-progress{font-size:.78rem;color:var(--text-muted);font-weight:600}
+.btn-primary{padding:.6rem 1.3rem;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary:hover{background:var(--orange-dark);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-primary:disabled{background:var(--border);cursor:not-allowed}
+
+/* ─── RECAP ─── */
+.recap{background:linear-gradient(135deg,var(--navy-dark),var(--navy));color:#fff;border-radius:var(--radius);padding:2.2rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.recap::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.recap-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--orange-light);font-weight:700;margin-bottom:.5rem;position:relative}
+.recap h3{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:1rem;position:relative}
+.recap ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;position:relative}
+@media(max-width:680px){.recap ul{grid-template-columns:1fr}}
+.recap li{display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem;color:rgba(255,255,255,0.85);line-height:1.6}
+.recap li::before{content:'✓';color:var(--orange-light);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* ─── FOOTER ─── */
+footer{background:var(--bg-card);border-top:1px solid var(--border);padding:1.8rem 2rem;text-align:center;font-size:.78rem;color:var(--text-muted);margin-top:2rem}
+footer em{color:var(--orange);font-style:normal;font-weight:600}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.fade-in{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head-left">
+    <div class="page-head-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 21h8M12 17v4M3 4h18v13H3V4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="page-head-title">Portfolio, README &amp; Interview</div>
+      <div class="page-head-tag">Lesson 04 · MokshPath</div>
+    </div>
+  </div>
+  <img src="hero.svg" alt="MokshPath" class="page-head-logo">
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span>From learner to <em>hireable</em></div>
+    <h1>You've built the skills. Now make the <em>world</em> see them clearly.</h1>
+    <p class="hero-sub">The gap between a 3-month bootcamp graduate and an ML engineer with a job is rarely raw skill — it's the ability to <em>show</em> the work, talk about it crisply, and tell a hiring manager why it matters. This final lesson is the polish: a portfolio that gets noticed, READMEs that get read, interview answers that get remembered.</p>
+  </div>
+</section>
+
+<section class="analogy">
+  <div class="analogy-inner">
+    <div class="analogy-content">
+      <div class="analogy-label">The Storefront Analogy</div>
+      <h2>Your GitHub profile is your <em>storefront window</em>.</h2>
+      <p>A passerby decides in 7 seconds whether to enter your shop. Same with a recruiter scanning GitHub: title, demo, screenshot — gone or hooked. The interview is the conversation that happens <em>after</em> they walk in. If the window is dusty (broken links, no README, mystery repo names), no conversation ever starts.</p>
+      <p>Meet <strong style="color:var(--orange-light)">Aanya</strong> — she just finished an intensive AI engineering program. She has three solid projects. Today she sets up the storefront, writes the signage (READMEs), and rehearses the sales pitch (interview answers). Below, you'll do it with her.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="case-study">
+      <div class="case-study-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6L12 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="case-study-body">
+        <h4>Aanya, freshly upskilled, hunting her first ML engineer role</h4>
+        <p><strong>Background:</strong> 4 years as a business analyst, then a 6-month intensive in ML engineering. <strong>Projects on her laptop:</strong> a customer churn model, a real-time fraud detection API, and a sentiment dashboard for product reviews. <strong>Goal:</strong> turn these projects into a portfolio that wins interviews, and arrive at those interviews ready to talk about them like a senior engineer would. Let's help her.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 1: PORTFOLIO CHECKLIST ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">1</span>Portfolio polish</div>
+    <h2 class="section-title">The 10-item portfolio <em style="color:var(--orange);font-style:normal">checklist</em></h2>
+    <p class="section-sub">Recruiters and hiring managers scan dozens of profiles a day. These ten items, done well, separate the "I'll click through" candidates from the "next" candidates. Tick them off as you imagine Aanya completing each one — watch her completeness score climb.</p>
+
+    <div class="lab">
+      <div class="lab-header">
+        <div class="lab-header-title"><span class="lab-dot"></span>Portfolio Completeness Tracker</div>
+        <div class="lab-header-meta">Click items to mark done</div>
+      </div>
+      <div style="padding:1.6rem">
+        <div class="checklist-wrap">
+          <div class="checklist-header">
+            <div style="font-size:.85rem;color:var(--text-secondary);font-weight:600">Aanya's progress:</div>
+            <div class="checklist-progress">
+              <div class="checklist-bar"><div class="checklist-bar-fill" id="clBar"></div></div>
+              <div class="checklist-pct" id="clPct">0%</div>
+            </div>
+          </div>
+          <div class="checklist-list" id="checklistList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 2: README BUILDER ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">2</span>The README that gets read</div>
+    <h2 class="section-title">Build a project README in <em style="color:var(--orange);font-style:normal">seven sections</em></h2>
+    <p class="section-sub">A good README answers, in order: what is it, can I see it work, why does it exist, how did you build it, did it work, how do I run it, what's it built on. Fill in Aanya's churn-model README on the left — see it render live on the right.</p>
+
+    <div class="lab">
+      <div class="lab-header">
+        <div class="lab-header-title"><span class="lab-dot"></span>README Builder Lab</div>
+        <div class="lab-header-meta">Live markdown preview →</div>
+      </div>
+      <div class="readme-tabs" id="readmeTabs">
+        <button class="readme-tab active" data-tab="title" onclick="setTab('title')">① Title</button>
+        <button class="readme-tab" data-tab="demo" onclick="setTab('demo')">② Demo</button>
+        <button class="readme-tab" data-tab="problem" onclick="setTab('problem')">③ Problem</button>
+        <button class="readme-tab" data-tab="approach" onclick="setTab('approach')">④ Approach</button>
+        <button class="readme-tab" data-tab="results" onclick="setTab('results')">⑤ Results</button>
+        <button class="readme-tab" data-tab="setup" onclick="setTab('setup')">⑥ Setup</button>
+        <button class="readme-tab" data-tab="tech" onclick="setTab('tech')">⑦ Tech stack</button>
+      </div>
+
+      <div class="readme-builder" style="padding:0">
+        <div class="readme-side" style="border-radius:0;border:none;border-right:1px solid var(--border)">
+          <div class="readme-side-header">
+            <div class="readme-side-header-title">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              EDIT
+            </div>
+            <span style="font-size:.7rem;color:var(--text-muted)">Aanya's churn-model README</span>
+          </div>
+          <div class="readme-form" id="readmeForm"></div>
+        </div>
+
+        <div class="readme-side" style="border-radius:0;border:none">
+          <div class="readme-side-header">
+            <div class="readme-side-header-title">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="2"/></svg>
+              LIVE PREVIEW
+            </div>
+            <span style="font-size:.7rem;color:var(--text-muted)">github.com/aanya/churn-model</span>
+          </div>
+          <div class="readme-preview" id="readmePreview"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEFORE / AFTER -->
+    <div class="ba-wrap">
+      <div class="ba-toggle">
+        <div class="ba-toggle-title">📐 See the difference: a <em style="font-style:normal;color:var(--red)">mediocre</em> vs <em style="font-style:normal;color:var(--green)">polished</em> README</div>
+        <div class="ba-btn-row">
+          <button class="ba-btn active" onclick="setBA('bad', this)">Mediocre</button>
+          <button class="ba-btn" onclick="setBA('good', this)">Polished</button>
+        </div>
+      </div>
+      <pre class="ba-content bad" id="baContent"># churn-model
+
+Churn prediction project.
+
+## Run
+pip install -r requirements.txt
+python train.py</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STEP 3: INTERVIEW SIMULATOR ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">3</span>Mock interview preparation</div>
+    <h2 class="section-title">Practice answers, <em style="color:var(--orange);font-style:normal">on demand</em></h2>
+    <p class="section-sub">Most ML interview questions fit into four buckets. Each has a slightly different answer structure. Below — pick a category, draw a question, draft your answer in your head (or out loud), then reveal a template answer. Don't memorize them — internalize the shape.</p>
+
+    <div class="iv-sim">
+      <div class="iv-cats">
+        <button class="iv-cat active" data-cat="all" onclick="setCat('all', this)">All</button>
+        <button class="iv-cat" data-cat="behavioral" onclick="setCat('behavioral', this)">Behavioral (STAR)</button>
+        <button class="iv-cat" data-cat="conceptual" onclick="setCat('conceptual', this)">ML conceptual</button>
+        <button class="iv-cat" data-cat="system" onclick="setCat('system', this)">System design</button>
+        <button class="iv-cat" data-cat="scenario" onclick="setCat('scenario', this)">Scenario / debugging</button>
+      </div>
+
+      <div class="iv-card">
+        <div class="iv-card-meta">
+          <span class="iv-card-meta-chip" id="ivChip">BEHAVIORAL</span>
+          <span id="ivCount">Question 1 of 10</span>
+        </div>
+        <div class="iv-card-q" id="ivQ">Loading question…</div>
+        <div class="iv-toggle-row">
+          <button class="iv-reveal" onclick="revealAnswer()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+            Reveal sample answer
+          </button>
+          <button class="iv-skip" onclick="nextIv()">Next question →</button>
+        </div>
+        <div class="iv-answer" id="ivAnswer">
+          <h5 id="ivAnswerTitle">Sample STAR-shaped answer</h5>
+          <div id="ivStar"></div>
+          <div class="iv-tips" id="ivTips"></div>
+        </div>
+      </div>
+
+      <div class="iv-progress">
+        <span>💡 Don't memorise — internalise the shape. Draft your own version using one of your real projects.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QUIZ ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="section-label"><span class="num">4</span>Check your understanding</div>
+    <h2 class="section-title">Quick knowledge check</h2>
+    <p class="section-sub">Three questions to test the principles.</p>
+
+    <div class="quiz">
+      <div id="quizArea"></div>
+      <div class="quiz-nav">
+        <span class="quiz-progress" id="quizProgress">Question 1 of 3</span>
+        <button class="btn-primary" id="quizNext" onclick="nextQuiz()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RECAP ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="recap">
+      <div class="recap-label">What you just learned</div>
+      <h3>You're ready to ship the work — not just write it</h3>
+      <ul>
+        <li>Pin your <strong>three best repos</strong>; everything else is decoration.</li>
+        <li>Every project README starts with: title, demo, problem, approach, results, setup, tech.</li>
+        <li>Show <strong>one number</strong> in the README (accuracy, latency, dollars saved) — recruiters scan for it.</li>
+        <li>A demo GIF or live link beats any amount of code.</li>
+        <li>Use <strong>STAR</strong> for behavioural answers: Situation, Task, Action, Result.</li>
+        <li>For system design, sketch <strong>data → model → API → monitoring</strong>. Always include monitoring.</li>
+        <li>For ML conceptual, lead with the intuition, then add formal definitions.</li>
+        <li>Practice out loud. Once you can say it, you can write it. Once you can write it, you own it.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Lesson 04 of the AI Engineering series · <em>MokshPath</em> · Built for learners from every background.
+</footer>
+
+<script>
+/* ─── PORTFOLIO CHECKLIST ─── */
+const checkItems = [
+  { title: 'Custom GitHub username', desc: 'Not "user-94821". Use your name or a clear handle.' },
+  { title: 'Profile photo + tagline', desc: '"ML engineer · loves time-series · open to roles" — clear in 3 seconds.' },
+  { title: 'Pinned repos (3–6)', desc: 'Best work only. Hide tutorial follow-alongs by un-pinning them.' },
+  { title: 'Profile README', desc: 'A short intro at the top of github.com/yourname. Markdown, friendly tone.' },
+  { title: 'Each repo has a real README', desc: 'Title, demo, problem, approach, results, setup, tech. Same shape every time.' },
+  { title: 'Demo GIF or live link', desc: 'One animated screenshot beats 1000 lines of code in a recruiter\'s eye.' },
+  { title: 'Project diversity', desc: 'A model, a deployed API, and one polished frontend or notebook. Not five clones of one idea.' },
+  { title: 'A LinkedIn profile that matches', desc: 'Same title, same projects, recruiters cross-reference.' },
+  { title: 'A personal site or 1-pager', desc: 'Doesn\'t have to be fancy — even a Notion page works as a one-stop URL.' },
+  { title: 'Clean commit history on top repos', desc: 'Avoid "fix" "fix" "fix2" only. Squash before pushing if needed.' }
+];
+let checkedSet = new Set();
+function renderChecklist(){
+  const list = document.getElementById('checklistList');
+  list.innerHTML = checkItems.map((c,i) => `
+    <div class="check-item ${checkedSet.has(i)?'done':''}" onclick="toggleCheck(${i})">
+      <div class="check-box"></div>
+      <div class="check-body">
+        <div class="check-title">${c.title}</div>
+        <div class="check-desc">${c.desc}</div>
+      </div>
+    </div>
+  `).join('');
+  const pct = Math.round(checkedSet.size / checkItems.length * 100);
+  document.getElementById('clBar').style.width = pct+'%';
+  document.getElementById('clPct').textContent = pct+'%';
+}
+function toggleCheck(i){
+  if (checkedSet.has(i)) checkedSet.delete(i);
+  else checkedSet.add(i);
+  renderChecklist();
+}
+renderChecklist();
+
+/* ─── README BUILDER ─── */
+const readmeData = {
+  title: { name: 'Project name', placeholder: 'Customer Churn Prediction', value: 'Customer Churn Prediction', type: 'input' },
+  subtitle: { name: 'One-line tagline', placeholder: 'Predicts which subscribers are about to cancel — 30 days ahead.', value: 'Predicts which subscribers are about to cancel — 30 days ahead.', type: 'input' },
+  demo: { name: 'Demo: GIF / video URL / live link', placeholder: 'https://aanya.dev/churn-demo.gif', value: 'https://aanya.dev/churn-demo.gif', type: 'input' },
+  problem: { name: 'Problem', placeholder: '~3 sentences. Why does this matter? Who feels the pain?', value: 'Subscription companies lose 5–7% of customers every month, and most don\'t know who\'s about to leave until they\'re gone. This project predicts the top 10% most-at-risk subscribers each week, giving customer-success teams a chance to intervene before cancellation.', type: 'textarea' },
+  approach: { name: 'Approach', placeholder: 'Bullet-style. Data → features → model → evaluation.', value: '- Cleaned 18 months of subscription events (4M rows)\n- Engineered 23 features: tenure, usage trends, support tickets, billing failures\n- Compared logistic regression, random forest, XGBoost\n- Stratified train/val/test split with time-based splits to avoid leakage\n- Picked XGBoost based on PR-AUC and calibration', type: 'textarea' },
+  results: { name: 'Results (lead with one number)', placeholder: 'Accuracy/metric/business outcome.', value: '**PR-AUC of 0.71** on hold-out (vs 0.42 baseline).\nWhen deployed in shadow mode, the top-10% bucket captured **63% of actual churners**, enabling targeted outreach that recovered 18% of at-risk subscribers in the pilot quarter.', type: 'textarea' },
+  setup: { name: 'Setup commands', placeholder: 'Code block — exactly what someone would copy-paste.', value: 'git clone https://github.com/aanya/churn-model\ncd churn-model\npip install -r requirements.txt\npython train.py --config configs/xgb.yaml\nuvicorn serve:app --reload', type: 'textarea' },
+  tech: { name: 'Tech stack (comma-separated)', placeholder: 'Python, XGBoost, FastAPI, MLflow, Docker', value: 'Python, pandas, scikit-learn, XGBoost, FastAPI, MLflow, Docker, AWS S3', type: 'input' }
+};
+const tabHints = {
+  title: 'Keep the project name short and obvious. Skip cryptic codenames.',
+  demo: 'A demo GIF or a live URL is the single highest-impact thing on a README.',
+  problem: 'Lead with who hurts and why. Skip the technical depth — that comes next.',
+  approach: 'A bulleted list of steps, not a wall of prose. Make it skimmable in 20 seconds.',
+  results: 'Lead with a single, concrete number. Then context. Then business outcome if you can.',
+  setup: 'Five lines max. If it takes more, link to a CONTRIBUTING.md.',
+  tech: 'Comma-separated names render as badges. Recruiters keyword-scan this line.'
+};
+
+let currentTab = 'title';
+function setTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.readme-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  renderReadmeForm();
+}
+function renderReadmeForm(){
+  const form = document.getElementById('readmeForm');
+  const showFields = currentTab === 'title' ? ['title','subtitle'] : [currentTab];
+  form.innerHTML = showFields.map(key => {
+    const f = readmeData[key];
+    const el = f.type === 'textarea' ? 
+      `<textarea oninput="readmeData['${key}'].value=this.value;renderPreview()" placeholder="${f.placeholder}">${f.value}</textarea>` :
+      `<input type="text" oninput="readmeData['${key}'].value=this.value;renderPreview()" value="${f.value.replace(/"/g,'&quot;')}" placeholder="${f.placeholder}">`;
+    return `<label>${f.name}</label>${el}<div class="hint">${tabHints[currentTab]||''}</div>`;
+  }).join('');
+}
+function renderPreview(){
+  const d = readmeData;
+  const techBadges = d.tech.value.split(',').map(t => `<span class="badge tech">${t.trim()}</span>`).join('');
+  const approachHtml = d.approach.value.split('\n').filter(l => l.trim()).map(l => {
+    if (l.trim().startsWith('-')) return `<li>${l.replace(/^[-•]\s*/,'')}</li>`;
+    return `<p>${l}</p>`;
+  }).join('');
+  const approachWrapped = approachHtml.includes('<li>') ? `<ul>${approachHtml}</ul>` : approachHtml;
+  const resultsHtml = d.results.value.split('\n').filter(l => l.trim()).map(l => `<p>${l.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</p>`).join('');
+  const isDemoLink = /^https?:\/\//.test(d.demo.value.trim());
+  const demoBlock = isDemoLink ? 
+    `<p><a href="${d.demo.value}" style="color:var(--orange);text-decoration:none;font-weight:600">▶ ${d.demo.value}</a></p><div class="demo-placeholder">[ Demo GIF would render here in real GitHub ]</div>` :
+    `<div class="demo-placeholder">${d.demo.value || '[ Add a demo GIF, video, or live link ]'}</div>`;
+
+  document.getElementById('readmePreview').innerHTML = `
+    <h1>${d.title.value || 'Project Title'}</h1>
+    <blockquote>${d.subtitle.value || 'One-line tagline goes here.'}</blockquote>
+    <h2>📺 Demo</h2>
+    ${demoBlock}
+    <h2>🎯 Problem</h2>
+    <p>${d.problem.value.replace(/\n/g,'</p><p>')}</p>
+    <h2>🛠️ Approach</h2>
+    ${approachWrapped}
+    <h2>📊 Results</h2>
+    ${resultsHtml}
+    <h2>⚙️ Setup</h2>
+    <pre><code>${d.setup.value}</code></pre>
+    <h2>🧰 Tech Stack</h2>
+    <p>${techBadges}</p>
+  `;
+}
+renderReadmeForm();
+renderPreview();
+
+/* ─── BEFORE / AFTER ─── */
+const baText = {
+  bad: `# churn-model
+
+Churn prediction project.
+
+## Run
+pip install -r requirements.txt
+python train.py`,
+  good: `# 📈 Customer Churn Prediction
+
+> Predicts which subscribers are about to cancel — 30 days ahead.
+
+## 📺 Demo
+![churn demo](demo.gif)
+[Live dashboard →](https://aanya.dev/churn)
+
+## 🎯 Problem
+Subscription companies lose 5–7% of customers per month and don't know
+who's about to leave. This project predicts the top 10% at-risk
+subscribers each week so customer-success teams can intervene early.
+
+## 🛠️ Approach
+- Cleaned 18 months of events (4M rows)
+- Engineered 23 features (tenure, usage trends, support, billing)
+- Compared LogReg, RandomForest, XGBoost — picked XGBoost on PR-AUC
+- Time-based train/val/test split (avoids leakage)
+
+## 📊 Results
+**PR-AUC: 0.71** (vs 0.42 baseline). Top-10% bucket captures **63% of
+churners**. Pilot recovered **18% of at-risk subscribers** in Q3.
+
+## ⚙️ Setup
+\`\`\`bash
+git clone https://github.com/aanya/churn-model
+cd churn-model && pip install -r requirements.txt
+python train.py --config configs/xgb.yaml
+uvicorn serve:app --reload
+\`\`\`
+
+## 🧰 Tech Stack
+Python · pandas · scikit-learn · XGBoost · FastAPI · MLflow · Docker · AWS`
+};
+function setBA(which, btn){
+  document.querySelectorAll('.ba-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const el = document.getElementById('baContent');
+  el.textContent = baText[which];
+  el.className = 'ba-content ' + (which==='bad' ? 'bad' : '');
+}
+
+/* ─── INTERVIEW SIMULATOR ─── */
+const ivQuestions = [
+  {
+    cat: 'behavioral',
+    q: "Tell me about a time you disagreed with a colleague about a technical decision.",
+    star: {
+      Situation: "On a churn-prediction project, our team lead wanted to use deep learning. The dataset was 30k rows.",
+      Task: "I felt strongly that a gradient-boosted tree would outperform a neural net on this size of tabular data and would also be far easier to maintain.",
+      Action: "Instead of just disagreeing in a meeting, I built both — same train/val split, same features, same evaluation. I shared the results in a 5-slide deck: XGBoost matched the neural net on AUC, trained in 1/10th the time, and gave us SHAP explanations the product team loved.",
+      Result: "We shipped the XGBoost version. Months later, when the data scientist who built the neural net left, the rest of the team could still maintain and retrain the chosen model — which mattered far more in practice than a 0.5-point AUC difference."
+    },
+    tips: "<strong>Show evidence over opinion.</strong> Disagreements land when you bring data, not arguments. <strong>End on what the team gained</strong> — not on being right."
+  },
+  {
+    cat: 'behavioral',
+    q: "Describe a time you made a mistake on a project and how you handled it.",
+    star: {
+      Situation: "I deployed a model to production that had been trained with a data leak — a feature was using next-week revenue, which we obviously wouldn't have at inference time.",
+      Task: "Production predictions were silently garbage. I caught it three days in when results looked too good.",
+      Action: "I paused the rollout immediately, posted in our team channel explaining what happened in plain language, retrained on a clean feature set over the weekend, and wrote up a post-mortem with the 3 process fixes that would prevent it next time (a leakage-check step in the training pipeline being the main one).",
+      Result: "We re-launched with the fixed model the next week. The post-mortem became a template the team still uses. The senior engineer told me later that owning the mistake openly changed how she saw me — in a good way."
+    },
+    tips: "<strong>Pick a real mistake.</strong> Trying to spin a non-mistake as a mistake is detectable. <strong>Spend most of your time on the recovery</strong>, not the blame."
+  },
+  {
+    cat: 'conceptual',
+    q: "Explain overfitting to a non-technical colleague.",
+    star: {
+      Situation: "Use a concrete analogy first, then the technical definition.",
+      Task: "Goal: land the concept in 30 seconds so they're nodding before you mention any math.",
+      Action: "\"Imagine a student who memorizes every answer in last year's exam paper. They get 100% if you give them last year's paper again — but ask them anything slightly different and they're lost. That's overfitting. My model memorized the training data instead of learning the underlying pattern. The fix is to test it on data it has never seen — and if it does badly there, I make the model less memorize-y: fewer parameters, more data, or regularization.\"",
+      Result: "The interviewer learns three things: you can use plain language, you understand the concept beyond the buzzword, and you know how to fix it."
+    },
+    tips: "<strong>Conceptual = analogy first, math second.</strong> If the interviewer wants more rigor they'll ask. <strong>Always close with: 'and here's how I detect / fix it.'</strong>"
+  },
+  {
+    cat: 'conceptual',
+    q: "What's the difference between precision and recall — and when would you optimize for one over the other?",
+    star: {
+      Situation: "Both measure correctness, but they answer different questions.",
+      Task: "Define each, then ground in a real example.",
+      Action: "\"Precision asks: of the ones I flagged positive, how many actually were positive? Recall asks: of all the actual positives out there, how many did I catch? They trade off — pushing one usually drops the other.\n\nWhen do you favor each? Take fraud detection: missing a real fraud (low recall) costs you the loss amount. Falsely flagging a real customer (low precision) costs you their trust. Most banks tune for high recall and accept some false flags — because human reviewers can sort the false flags out, but a missed fraud is gone.\n\nNow take medical screening for a rare cancer: same logic, even sharper. You'd rather have false positives — the patient gets a clean confirmatory test — than miss a real case.\"",
+      Result: "The interviewer hears: you know the definitions, you understand the trade-off, and you can map it to business cost."
+    },
+    tips: "<strong>Always anchor the trade-off in a cost story.</strong> 'It depends' is correct but unconvincing without an example."
+  },
+  {
+    cat: 'system',
+    q: "Design a system to serve a fraud-detection model to a bank, with millions of transactions a day.",
+    star: {
+      Situation: "Anchor with constraints first: latency, throughput, freshness.",
+      Task: "Walk the data path end-to-end: ingestion → features → model → response → monitoring.",
+      Action: "\"A transaction hits the API gateway — say target 200ms latency, 95th percentile. The request goes to a FastAPI service that does Pydantic validation. Real-time features (rolling 1-hr spend, device fingerprint) come from a low-latency feature store like Redis or Feast. Slower batch features (account age, country profile) are pre-computed and joined. The XGBoost model — loaded once at startup — scores the request. Anything above a threshold goes to a queue for human review; below threshold, allow. We log every prediction with the feature snapshot for later training and audit. On the monitoring side: PSI on inputs daily, accuracy on a labeled lag-window weekly, alert if either drifts.\"",
+      Result: "The interviewer hears that you think about latency, feature freshness, retraining, and monitoring — not just the model."
+    },
+    tips: "<strong>Always include monitoring</strong> in a system-design answer. <strong>State your assumptions out loud</strong> ('I'm assuming 200ms latency') — interviewers love it."
+  },
+  {
+    cat: 'system',
+    q: "How would you deploy a model so it can be updated without downtime?",
+    star: {
+      Situation: "The constraint is zero downtime + safe rollback if the new model is bad.",
+      Task: "Standard pattern: blue-green or canary, plus a model registry.",
+      Action: "\"Keep two versions of the service running. Route a small slice — say 5% — to the new model first (canary). Monitor business metrics and latency in real time on that slice. If clean for an hour, ramp to 50%, then 100%. If anything looks off, flip 100% back to the old version with a single config change. A model registry like MLflow makes the swap trivial: the service asks for 'the Production model' on startup, so promoting v3 → Production is the only deploy action needed. No code change, no container rebuild.\"",
+      Result: "You've shown: canary thinking, automated rollback, registry-driven deploys."
+    },
+    tips: "<strong>Always describe the rollback path.</strong> Interviewers care about safety almost more than the happy path."
+  },
+  {
+    cat: 'scenario',
+    q: "Your model's accuracy dropped 8% overnight. Walk me through how you'd investigate.",
+    star: {
+      Situation: "Don't jump to retraining. Diagnose first.",
+      Task: "Triage in order: data, code, model, world.",
+      Action: "\"First, is the metric itself trustworthy? Check the evaluation pipeline for bugs — wrong join, stale labels. Second, is the input data weird? Compute PSI on every feature for the last 24 hours vs the training period. A spiking PSI on one feature usually tells the story. Third, did anything ship last night — model, feature pipeline, upstream data source? Roll back recent changes and re-evaluate. Fourth, if data and code are clean, the world may have actually shifted — at which point the answer is retrain on recent data. Throughout, communicate early with the business: 'we're seeing X, investigating, will update in 2 hours.' Silence is the worst response.\"",
+      Result: "You've shown structured triage, knowledge of monitoring tools, and stakeholder communication."
+    },
+    tips: "<strong>Lead with the triage framework</strong>: data → code → model → world. <strong>Communicate often</strong> — silence panics stakeholders."
+  },
+  {
+    cat: 'scenario',
+    q: "A stakeholder asks: 'Why didn't the model predict this customer would churn? They were obviously about to leave.' How do you respond?",
+    star: {
+      Situation: "Two things going on: a fair question about the model, and an emotional moment for the stakeholder.",
+      Task: "Acknowledge the case, explain probability, offer to dig in.",
+      Action: "\"First — fair question, let's look. Pull up that customer's score: maybe it was 0.42 and our cutoff is 0.5. So the model did flag elevated risk, just not above the action threshold. Second, I'd reframe: 'No model catches every churner, the goal is to be right more often than guessing — we catch about 6 in 10. The ones it misses tell us what features we're still blind to.' Third, treat this miss as a free feature-discovery moment: what did this customer do or experience that we don't currently capture? Maybe the answer is 'they spent 20 minutes on the cancellation page last Tuesday' — that's a signal worth adding.\"",
+      Result: "You've defended the model honestly, taught a probability concept, and converted the complaint into a feature idea."
+    },
+    tips: "<strong>Never get defensive about misses.</strong> They're learning opportunities. <strong>Translate probabilities to plain language</strong> — stakeholders rarely think in scores."
+  },
+  {
+    cat: 'behavioral',
+    q: "Tell me about a project you're most proud of.",
+    star: {
+      Situation: "Pick a project where you owned a real outcome, not just delivered a notebook.",
+      Task: "Walk what you built, who it helped, and what changed.",
+      Action: "\"In my last role I built the churn-prediction system from scratch. There was no model before — just gut feel. I owned end-to-end: scoping with the customer-success team to make sure the output was actionable (top 10% at-risk per week, not a raw probability), the data pipeline, the model, the FastAPI service that delivered scores to their CRM, and the monitoring. I also wrote the playbook for the CS team on how to interpret each score.\"",
+      Result: "\"Over the pilot quarter, the CS team's intervention success rate doubled, and we recovered 18% of flagged at-risk accounts. The pride comes less from the model and more from the fact that a real team is using it daily and making decisions with it.\""
+    },
+    tips: "<strong>Lead with what you owned</strong>, not what was easy. <strong>End on real-world impact</strong> — 'a real team uses it' beats 'AUC was 0.85'."
+  },
+  {
+    cat: 'conceptual',
+    q: "How do you choose between random forest and XGBoost for a tabular problem?",
+    star: {
+      Situation: "Both are tree ensembles. The trade-off is bias-variance + training behavior.",
+      Task: "Start with the practical defaults and add nuance.",
+      Action: "\"In practice I default to XGBoost first — it almost always wins on a well-tuned tabular problem because boosting corrects its own errors sequentially. But the cost is more hyperparameters to tune and more risk of overfitting if I'm careless. Random forest is more forgiving — fewer tuning knobs, harder to overfit, fast to parallelize, easier to explain to a non-technical stakeholder. So I'd reach for RF when I need a quick, robust baseline; for small data; or when the team is junior and maintainability matters more than the last 1% of accuracy. I'd reach for XGBoost when I need top performance and I have time to tune.\"",
+      Result: "You've shown both options, the trade-off, and a real decision framework — not 'XGBoost always wins'."
+    },
+    tips: "<strong>Avoid absolutes.</strong> 'It depends, and here's how I decide' is always the right shape. <strong>Mention maintainability</strong> — it's the senior-engineer answer."
+  }
+];
+
+let ivIdx = 0;
+let ivFiltered = [...ivQuestions];
+let ivCat = 'all';
+function setCat(cat, btn){
+  document.querySelectorAll('.iv-cat').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ivCat = cat;
+  ivFiltered = cat === 'all' ? [...ivQuestions] : ivQuestions.filter(q => q.cat === cat);
+  ivIdx = 0;
+  renderIv();
+}
+function renderIv(){
+  if (!ivFiltered.length) return;
+  const q = ivFiltered[ivIdx];
+  document.getElementById('ivQ').textContent = q.q;
+  document.getElementById('ivCount').textContent = `Question ${ivIdx+1} of ${ivFiltered.length}`;
+  const chip = document.getElementById('ivChip');
+  chip.textContent = q.cat.toUpperCase();
+  chip.className = 'iv-card-meta-chip ' + q.cat;
+  document.getElementById('ivAnswer').classList.remove('show');
+  // pre-populate STAR
+  const star = q.star;
+  document.getElementById('ivStar').innerHTML = Object.keys(star).map(k => 
+    `<div class="iv-star-label">${k}</div><div class="iv-star-body">${star[k].replace(/\n/g,'<br>')}</div>`
+  ).join('');
+  document.getElementById('ivTips').innerHTML = '💡 ' + q.tips;
+  document.getElementById('ivAnswerTitle').textContent = q.cat === 'behavioral' ? 'Sample STAR-shaped answer' : 'Sample answer structure';
+}
+function revealAnswer(){ document.getElementById('ivAnswer').classList.add('show'); }
+function nextIv(){
+  ivIdx = (ivIdx + 1) % ivFiltered.length;
+  renderIv();
+}
+renderIv();
+
+/* ─── QUIZ ─── */
+const quizQs = [
+  {
+    q: 'A recruiter has 7 seconds on Aanya\'s GitHub profile. Which single thing makes the biggest first impression?',
+    opts: [
+      'A very long bio with every framework she\'s touched.',
+      '3-6 pinned repos with clear names and README screenshots/demos.',
+      'A high commit-streak heatmap, even if most commits are tutorial follow-alongs.'
+    ],
+    correct: 1,
+    fb: 'Right. Pinned repos are the storefront window. Recruiters click into them; the bio gets skimmed. A few showcase projects with great READMEs always beat a hundred tutorial clones.'
+  },
+  {
+    q: 'What\'s the strongest opening for a README\'s "Results" section?',
+    opts: [
+      '"After many experiments, the model achieved good performance."',
+      '"**PR-AUC 0.71** on hold-out (vs 0.42 baseline). Pilot recovered **18%** of at-risk subscribers in Q3."',
+      'A long paragraph describing every hyperparameter you tried.'
+    ],
+    correct: 1,
+    fb: 'Exactly. Lead with one concrete number plus business outcome. Recruiters and engineering managers both scan for this — abstract claims get skipped.'
+  },
+  {
+    q: 'In a behavioral interview, you\'re asked about a time you failed. What\'s the cleanest structure for your answer?',
+    opts: [
+      'Spend most of the time explaining how it actually wasn\'t your fault.',
+      'Use STAR: Situation, Task, Action, Result — and spend most of the time on the Action (recovery) and Result.',
+      'Pick a tiny, non-significant mistake that doesn\'t reflect on your judgment.'
+    ],
+    correct: 1,
+    fb: 'Yes. STAR keeps the answer crisp. Spending most of the time on recovery (Action) and lessons (Result) shows accountability and growth — which is what the interviewer actually cares about.'
+  }
+];
+let qi = 0;
+function renderQuiz(){
+  const q = quizQs[qi];
+  const area = document.getElementById('quizArea');
+  const opts = q.opts.map((o,i)=>`<button class="quiz-opt" onclick="pickQ(${i})">${o}</button>`).join('');
+  area.innerHTML = `<div class="quiz-q">${q.q}</div><div class="quiz-opts">${opts}</div><div class="quiz-fb" id="quizFb"></div>`;
+  document.getElementById('quizProgress').textContent = `Question ${qi+1} of ${quizQs.length}`;
+  document.getElementById('quizNext').disabled = true;
+  if (qi === quizQs.length-1) document.getElementById('quizNext').textContent = 'Restart ↺';
+  else document.getElementById('quizNext').textContent = 'Next →';
+}
+function pickQ(i){
+  const q = quizQs[qi];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,j) => {
+    o.disabled = true;
+    if (j === q.correct) o.classList.add('correct');
+    else if (j === i) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('quizFb');
+  fb.classList.add('show', i===q.correct?'correct':'wrong');
+  fb.innerHTML = i===q.correct ? `✓ ${q.fb}` : `Not quite — ${q.fb}`;
+  document.getElementById('quizNext').disabled = false;
+}
+function nextQuiz(){
+  qi = (qi+1) % quizQs.length;
+  renderQuiz();
+}
+renderQuiz();
+
+/* ─── FADE-IN OBSERVER ─── */
+const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), {threshold:.1});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
